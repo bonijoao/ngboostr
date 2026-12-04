@@ -52,7 +52,9 @@ describe_supplied <- function(x) {
       return(sprintf("`%s`", format(x, digits = 15)))
     }
     if (is.character(x)) {
-      return(sprintf("\"%s\"", x))
+      s <- encodeString(x)
+      if (nchar(s) > 40) s <- paste0(substr(s, 1, 37), "...")
+      return(sprintf("\"%s\"", s))
     }
     return(sprintf("`%s`", format(x, digits = 15)))
   }
@@ -67,6 +69,7 @@ supplied_bullet <- function(x) {
 }
 
 is_single_number <- function(x) {
+  # `is.object()` excludes classed doubles, e.g. structure(1, class = "foo")
   is.numeric(x) && length(x) == 1L && !is.na(x) && !is.object(x)
 }
 
@@ -153,7 +156,7 @@ check_choice <- function(x, choices, arg, call = rlang::caller_env()) {
     if (is.character(x) && length(x) == 1L && !is.na(x)) {
       dist <- drop(utils::adist(x, choices, ignore.case = TRUE))
       best <- which.min(dist)
-      if (dist[[best]] <= max(2, floor(nchar(x) / 3))) {
+      if (dist[[best]] <= max(1, floor(nchar(x) / 3)) && dist[[best]] < nchar(x)) {
         msg <- c(msg, i = sprintf("Did you mean \"%s\"?", choices[[best]]))
       }
     }

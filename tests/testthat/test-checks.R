@@ -126,9 +126,10 @@ test_that("check_data_frame() accepts data frames invisibly", {
   expect_no_error(check_data_frame(df[, 1, drop = FALSE], "data"))
 })
 
-test_that("check_data_frame() accepts tibbles", {
-  skip_if_not_installed("tibble") # not in DESCRIPTION yet, hence no `::`
-  expect_no_error(check_data_frame(getExportedValue("tibble", "tibble")(a = 1:3), "data"))
+test_that("check_data_frame() accepts tibble-like objects", {
+  tbl <- structure(list(a = 1:3), class = c("tbl_df", "tbl", "data.frame"),
+                   row.names = c(NA, -3L))
+  expect_no_error(check_data_frame(tbl, "data"))
 })
 
 test_that("check_data_frame() rejects non data frames", {
@@ -162,4 +163,44 @@ test_that("supplied near-miss numbers are not rounded onto the boundary", {
   expect_no_match(conditionMessage(e), "supplied `2`", fixed = TRUE)
   expect_equal(describe_supplied(-0.1), "`-0.1`")
   expect_equal(describe_supplied(0.5), "`0.5`")
+})
+
+test_that("check_number() rejects infinite values against finite limits", {
+  expect_error(check_number(Inf, "x", max = 10), class = "ngboostr_error_bad_number")
+  expect_error(check_number(-Inf, "x", min = 0), class = "ngboostr_error_bad_number")
+})
+
+test_that("check_number() rejects classed doubles", {
+  expect_error(check_number(structure(1, class = "foo"), "x"),
+               class = "ngboostr_error_bad_number")
+  expect_error(check_number(Sys.Date(), "x"), class = "ngboostr_error_bad_number")
+})
+
+test_that("ngb_abort() passes extra fields to the condition", {
+  e <- rlang::catch_cnd(ngb_abort("m", "x", foo = 1), classes = "error")
+  expect_identical(e$foo, 1)
+})
+
+test_that("short unrelated strings get no suggestion", {
+  e <- rlang::catch_cnd(check_choice("ab", c("normal", "poisson"), "dist"),
+                        classes = "error")
+  expect_no_match(conditionMessage(e), "Did you mean")
+})
+
+test_that("long and multi-line strings are echoed safely", {
+  long <- strrep("a", 100)
+  expect_equal(describe_supplied(long), paste0("\"", strrep("a", 37), "...\""))
+  expect_equal(describe_supplied("a\nb"), "\"a\\nb\"")
+})
+
+test_that("error messages name the argument, expectation and supplied value", {
+  e <- rlang::catch_cnd(check_flag(NA, "verbose"), classes = "error")
+  expect_match(conditionMessage(e), "`verbose` must be a single `TRUE` or `FALSE`.", fixed = TRUE)
+  expect_match(conditionMessage(e), "You supplied `NA`.", fixed = TRUE)
+  e <- rlang::catch_cnd(check_count(2.5, "n_estimators"), classes = "error")
+  expect_match(conditionMessage(e), "`n_estimators` must be a single whole number >= 1.", fixed = TRUE)
+  expect_match(conditionMessage(e), "You supplied `2.5`.", fixed = TRUE)
+  e <- rlang::catch_cnd(check_proportion(1.5, "minibatch_frac"), classes = "error")
+  expect_match(conditionMessage(e), "`minibatch_frac` must be a single number in (0, 1].", fixed = TRUE)
+  expect_match(conditionMessage(e), "You supplied `1.5`.", fixed = TRUE)
 })
