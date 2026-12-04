@@ -154,3 +154,12 @@ test_that("error messages are informative", {
   expect_snapshot(check_choice("nromal", c("normal", "poisson"), "dist"), error = TRUE)
   expect_snapshot(check_data_frame(matrix(1:4, 2), "data"), error = TRUE)
 })
+
+test_that("supplied near-miss numbers are not rounded onto the boundary", {
+  e <- rlang::catch_cnd(check_proportion(1 + 1e-9, "p"), classes = "error")
+  expect_no_match(conditionMessage(e), "supplied `1`", fixed = TRUE)
+  e <- rlang::catch_cnd(check_count(2 + 1e-7, "n"), classes = "error")
+  expect_no_match(conditionMessage(e), "supplied `2`", fixed = TRUE)
+  expect_equal(describe_supplied(-0.1), "`-0.1`")
+  expect_equal(describe_supplied(0.5), "`0.5`")
+})

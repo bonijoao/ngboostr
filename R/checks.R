@@ -49,12 +49,12 @@ describe_supplied <- function(x) {
   }
   if (is.atomic(x) && length(x) == 1L) {
     if (is.na(x)) {
-      return(sprintf("`%s`", format(x)))
+      return(sprintf("`%s`", format(x, digits = 15)))
     }
     if (is.character(x)) {
       return(sprintf("\"%s\"", x))
     }
-    return(sprintf("`%s`", format(x)))
+    return(sprintf("`%s`", format(x, digits = 15)))
   }
   if (is.atomic(x)) {
     return(sprintf("a %s vector of length %d", typeof(x), length(x)))
