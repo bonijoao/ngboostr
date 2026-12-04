@@ -1,0 +1,25 @@
+Package: ngboostr
+Title: Natural Gradient Boosting for Probabilistic Prediction
+Version: 0.0.0.9000
+Authors@R: 
+    c(person("João Paulo", "Assis Bonifácio", email = "jpab.27@hotmail.com",
+             role = c("aut", "cre", "cph"), comment = c(ORCID = "0009-0009-2335-8391")),
+      person("Pedro", "Mambelli Fernandes", role = c("aut", "cph"),
+             comment = c(ORCID = "0009-0001-1695-279X")),
+      person("Geraldo Magela", "da Cruz Pereira", email = "geraldo.pereira@ufla.br",
+             role = c("aut", "cph"), comment = c(ORCID = "0000-0001-6280-4870")))
+Description: A native R implementation of Natural Gradient Boosting
+    ('NGBoost') for probabilistic prediction, following Duan et al. (2020)
+    <doi:10.48550/arXiv.1910.03225>. Instead of a single point estimate,
+    the model fits the parameters of a predictive distribution by
+    boosting regression trees along the natural gradient of a proper
+    scoring rule. It is written entirely in R and does not depend on
+    'Python'.
+License: MIT + file LICENSE
+Depends: R (>= 4.1)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Suggests: 
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
