@@ -16,6 +16,8 @@ Description: A native R implementation of Natural Gradient Boosting
     scoring rule. It is written entirely in R and does not depend on
     'Python'.
 License: MIT + file LICENSE
+URL: https://bonijoao.github.io/ngboostr/, https://github.com/bonijoao/ngboostr
+BugReports: https://github.com/bonijoao/ngboostr/issues
 Depends: R (>= 4.1)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

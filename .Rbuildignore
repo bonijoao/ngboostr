@@ -2,3 +2,6 @@
 ^README\.md$
 ^\.github$
 ^\.superpowers$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

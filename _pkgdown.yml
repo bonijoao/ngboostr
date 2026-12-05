@@ -1,0 +1,41 @@
+url: https://bonijoao.github.io/ngboostr/
+
+development:
+  mode: auto
+
+template:
+  bootstrap: 5
+  light-switch: true
+  bootswatch: flatly
+  bslib:
+    base_font: {google: "Fira Sans"}
+    heading_font: {google: "Fira Sans"}
+    code_font: {google: "Fira Mono"}
+    primary: "#1a4f71"
+    link-color: "#1a4f71"
+  math-rendering: katex
+  theme: tango
+
+navbar:
+  type: light
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github, lightswitch]
+
+home:
+  sidebar:
+    structure: [links, license, citation, authors, dev]
+
+authors:
+  João Paulo Assis Bonifácio:
+    href: https://bonijoao.github.io/
+
+reference:
+  - title: Package
+    desc: The ngboostr package.
+    contents:
+      - ngboostr-package
+  - title: Fitting
+    desc: Fit a natural gradient boosting model for probabilistic prediction.
+    contents:
+      - ngboost

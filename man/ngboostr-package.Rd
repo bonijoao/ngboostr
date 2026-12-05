@@ -8,6 +8,15 @@
 \description{
 A native R implementation of Natural Gradient Boosting ('NGBoost') for probabilistic prediction, following Duan et al. (2020) \doi{10.48550/arXiv.1910.03225}. Instead of a single point estimate, the model fits the parameters of a predictive distribution by boosting regression trees along the natural gradient of a proper scoring rule. It is written entirely in R and does not depend on 'Python'.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://bonijoao.github.io/ngboostr/}
+  \item \url{https://github.com/bonijoao/ngboostr}
+  \item Report bugs at \url{https://github.com/bonijoao/ngboostr/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: João Paulo Assis Bonifácio \email{jpab.27@hotmail.com} (\href{https://orcid.org/0009-0009-2335-8391}{ORCID}) [copyright holder]
 
