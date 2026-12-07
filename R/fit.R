@@ -353,28 +353,30 @@ ngb_rebuild_frame <- function(terms, xlevels, predictors, newdata,
                 i = "Supply every column that was used for training."),
               reason = "missing_columns", call = call)
   }
-  for (v in intersect(names(xlevels), names(newdata))) {
-    seen <- unique(as.character(newdata[[v]]))
+  build <- function(xlev) {
+    tryCatch(
+      stats::model.frame(tt, data = newdata, na.action = stats::na.pass,
+                         xlev = xlev),
+      error = function(e) {
+        ngb_abort(c(sprintf("`%s` could not be turned into model predictors.",
+                            arg),
+                    x = conditionMessage(e)),
+                  reason = "bad_formula", call = call, parent = NA)
+      }
+    )
+  }
+  # Unseen levels are found by comparing each factor term (a plain column or
+  # an expression such as `factor(k)`) with the stored levels, never by
+  # reading R's error message, which is translated.
+  mf <- build(NULL)
+  for (v in intersect(names(xlevels), names(mf))) {
+    seen <- unique(as.character(mf[[v]]))
     new_lv <- setdiff(seen[!is.na(seen)], xlevels[[v]])
     if (length(new_lv) > 0L) {
       ngb_new_levels_abort(v, new_lv, xlevels[[v]], arg, call)
     }
   }
-  mf <- tryCatch(
-    stats::model.frame(tt, data = newdata, na.action = stats::na.pass,
-                       xlev = xlevels),
-    error = function(e) {
-      msg <- conditionMessage(e)
-      if (grepl("new level", msg, fixed = TRUE)) {
-        ngb_abort(c(sprintf("`%s` has factor levels not seen in training.", arg),
-                    x = msg),
-                  reason = "new_levels", call = call, parent = NA)
-      }
-      ngb_abort(c(sprintf("`%s` could not be turned into model predictors.", arg),
-                  x = msg),
-                reason = "bad_formula", call = call, parent = NA)
-    }
-  )
+  if (length(xlevels) > 0L) mf <- build(xlevels)
   resp_idx <- attr(tt, "response")
   y <- NULL
   if (resp_idx > 0L) {

@@ -403,6 +403,26 @@ test_that("ngb_rebuild_frame errors on unseen levels, naming the variable", {
                class = "ngboostr_error_new_levels")
 })
 
+test_that("unseen levels of a factor() term are detected in any language", {
+  skip_if_not(exists("Sys.setLanguage", baseenv()))
+  d <- toy(); d$k <- rep(1:2, 20)
+  fit <- ngboost(y ~ x + factor(k), d, n_estimators = 3)
+  old <- Sys.setLanguage("pt_BR")
+  on.exit(Sys.setLanguage(old), add = TRUE)
+  nd <- data.frame(x = c(1, 2), k = c(1L, 7L))
+  expect_error(ngb_rebuild_frame(fit$terms, fit$xlevels, fit$predictors, nd),
+               class = "ngboostr_error_new_levels")
+  expect_error(ngb_rebuild_frame(fit$terms, fit$xlevels, fit$predictors, nd),
+               "factor(k)", fixed = TRUE)
+  expect_error(ngb_rebuild_frame(fit$terms, fit$xlevels, fit$predictors, nd),
+               "\"7\"", fixed = TRUE)
+  # NA in such a term is still allowed
+  r <- ngb_rebuild_frame(fit$terms, fit$xlevels, fit$predictors,
+                         data.frame(x = 1, k = NA_integer_))
+  expect_true(is.na(r$X[["factor(k)"]]))
+  expect_equal(levels(r$X[["factor(k)"]]), c("1", "2"))
+})
+
 test_that("ngb_rebuild_frame errors on missing columns and non-data-frames", {
   fit <- quick()
   expect_error(ngb_rebuild_frame(fit$terms, fit$xlevels, fit$predictors,
