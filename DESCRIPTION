@@ -26,6 +26,7 @@ Imports:
     rlang,
     rpart,
     stats,
+    tibble,
     utils
 Suggests: 
     distributional,

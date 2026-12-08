@@ -2,4 +2,5 @@
 
 S3method(ngboost,default)
 S3method(ngboost,formula)
+S3method(predict,ngboostr)
 export(ngboost)
