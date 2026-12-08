@@ -39,3 +39,7 @@ reference:
     desc: Fit a natural gradient boosting model for probabilistic prediction.
     contents:
       - ngboost
+  - title: Prediction
+    desc: Predict means, parameters, quantiles, intervals and full distributions.
+    contents:
+      - predict.ngboostr
