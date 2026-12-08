@@ -59,9 +59,14 @@ describe_supplied <- function(x) {
     return(sprintf("`%s`", format(x, digits = 15)))
   }
   if (is.atomic(x)) {
-    return(sprintf("a %s vector of length %d", typeof(x), length(x)))
+    return(sprintf("%s vector of length %d", with_article(typeof(x)), length(x)))
   }
-  sprintf("a %s of length %d", typeof(x), length(x))
+  sprintf("%s of length %d", with_article(typeof(x)), length(x))
+}
+
+# "an integer", "a double": the article follows the first letter of the word.
+with_article <- function(word) {
+  paste(if (grepl("^[aeiou]", word)) "an" else "a", word)
 }
 
 supplied_bullet <- function(x) {

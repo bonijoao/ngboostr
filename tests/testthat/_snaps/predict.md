@@ -53,7 +53,7 @@
     Condition
       Error in `predict()`:
       ! `newdata` must be a data frame or tibble.
-      x You supplied a integer vector of length 3.
+      x You supplied an integer vector of length 3.
 
 ---
 

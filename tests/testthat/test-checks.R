@@ -204,3 +204,11 @@ test_that("error messages name the argument, expectation and supplied value", {
   expect_match(conditionMessage(e), "`minibatch_frac` must be a single number in (0, 1].", fixed = TRUE)
   expect_match(conditionMessage(e), "You supplied `1.5`.", fixed = TRUE)
 })
+
+test_that("describe_supplied() uses the right article", {
+  expect_equal(describe_supplied(1:3), "an integer vector of length 3")
+  expect_equal(describe_supplied(c(1, 2)), "a double vector of length 2")
+  expect_equal(describe_supplied(c(TRUE, NA)), "a logical vector of length 2")
+  expect_equal(describe_supplied(list(1, 2)), "a list of length 2")
+  expect_equal(describe_supplied(new.env()), "an environment of length 0")
+})
