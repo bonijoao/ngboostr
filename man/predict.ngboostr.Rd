@@ -35,9 +35,18 @@ training is an error.}
 central predictive interval of coverage \code{level};
 \item \code{"dist"}: a vector of distributions from the 'distributional' package,
 which must be installed;
-\item \code{"prob"}, \code{"class"}: class probabilities and predicted class; only for
-classification distributions, and an error for the others.
-}}
+\item \code{"prob"}: for \code{dist = "bernoulli"}, a tibble with the probability of
+each class, in columns \verb{.pred_<level>} named after \code{object$y_levels}
+(they sum to 1); an error for the other distributions;
+\item \code{"class"}: for \code{dist = "bernoulli"}, a factor with levels
+\code{object$y_levels}: the second level when its probability is above 0.5,
+otherwise the first (so a probability of exactly 0.5 gives the first
+level); an error for the other distributions.
+}
+
+For \code{dist = "bernoulli"}, \code{"response"} is the probability of the second
+class, and \code{"quantile"} and \code{"interval"} use the binomial quantile
+function, so they take only the values 0 and 1.}
 
 \item{probs}{For \code{type = "quantile"}, the probabilities, a numeric vector of
 distinct values strictly between 0 and 1.}
@@ -54,8 +63,9 @@ misspelled argument names.}
 }
 \value{
 Depending on \code{type}: a numeric vector (\code{"response"}); a tibble with
-one row per row of \code{newdata} (\code{"params"}, \code{"quantile"}, \code{"interval"}); or
-a \code{distributional} vector with one element per row (\code{"dist"}).
+one row per row of \code{newdata} (\code{"params"}, \code{"quantile"}, \code{"interval"},
+\code{"prob"}); a factor (\code{"class"}); or a \code{distributional} vector with one
+element per row (\code{"dist"}).
 }
 \description{
 Computes the predictive distribution of a fitted \code{\link[=ngboost]{ngboost()}} model for new

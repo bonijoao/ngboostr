@@ -26,7 +26,11 @@
 #' @param data A data frame (or tibble) with the variables in `formula`.
 #' @param y For the default method, the response vector, with one value per
 #'   row of `x`.
-#' @param dist Name of the predictive distribution. One of `"normal"`, `"lognormal"` or `"poisson"`.
+#' @param dist Name of the predictive distribution: `"normal"` (any numeric
+#'   response), `"lognormal"` (positive response), `"poisson"` (counts, with a
+#'   positive mean) or `"bernoulli"` (a factor with two levels, a logical or a
+#'   numeric 0/1 response; the second level is the class whose probability is
+#'   modelled).
 #' @param n_estimators Maximum number of boosting iterations, a whole number
 #'   of at least 1.
 #' @param learning_rate Shrinkage applied to every step, a number in (0, 1].
@@ -63,8 +67,11 @@
 #'   * `best_iter`: the iteration with the lowest validation score, or the
 #'     number of iterations when there is no validation data;
 #'   * `dist_name`, `n_params`: the distribution and its number of parameters;
-#'   * `terms`, `xlevels`, `predictors`, `y_levels`, `call`: what is needed to
-#'     rebuild the predictors from new data.
+#'   * `terms`, `xlevels`, `predictors`, `call`: what is needed to rebuild the
+#'     predictors from new data;
+#'   * `y_levels`: for `dist = "bernoulli"`, the two class labels (the levels of
+#'     a factor response, `c("FALSE", "TRUE")` for a logical one, `c("0", "1")`
+#'     for a numeric one); otherwise `NULL`.
 #'
 #' @references
 #' Duan, T., Anand, A., Ding, D. Y., Thai, K. K., Basu, S., Ng, A. and
@@ -324,14 +331,18 @@ ngb_training_frame <- function(formula, data, dist, call) {
   }
 
   ngb_check_no_na_response(y, "y", call)
-  dist$check_y(y, call = call)
+  y <- dist$check_y(y, call = call)
+  # A distribution with classes recodes the response and reports the labels.
+  y_levels <- attr(y, "y_levels")
+  attr(y, "y_levels") <- NULL
   if (nrow(X) < 10L) {
     ngb_warn(c("Very few rows to fit a boosting model.",
                x = sprintf("You supplied %d row%s; at least 10 are recommended.",
                            nrow(X), if (nrow(X) == 1L) "" else "s")),
              reason = "small_data")
   }
-  list(X = X, y = y, terms = mt, xlevels = xlevels, predictors = names(X))
+  list(X = X, y = y, y_levels = y_levels, terms = mt, xlevels = xlevels,
+       predictors = names(X))
 }
 
 # Rebuilds the predictor data frame (and optionally the response) from new
@@ -426,9 +437,15 @@ ngb_fit_frame <- function(formula, data, validation_data, dist, n_estimators,
     X_val <- vf$X
     y_val <- vf$y
     ngb_check_no_na_response(y_val, "validation response", call)
-    # Checking the pooled response validates the type without rejecting a
-    # validation set that happens to be constant.
-    dist_obj$check_y(c(tr$y, y_val), call = call)
+    if (is.null(tr$y_levels)) {
+      # Checking the pooled response validates the type without rejecting a
+      # validation set that happens to be constant.
+      dist_obj$check_y(c(tr$y, y_val), call = call)
+    } else {
+      # Classes: encode with the training labels.
+      y_val <- dist_obj$check_y(y_val, call = call, levels = tr$y_levels)
+      attr(y_val, "y_levels") <- NULL
+    }
   }
 
   eng <- ngb_fit_engine(
@@ -441,7 +458,7 @@ ngb_fit_frame <- function(formula, data, validation_data, dist, n_estimators,
   )
   structure(
     c(eng, list(terms = tr$terms, xlevels = tr$xlevels,
-                predictors = tr$predictors, y_levels = NULL, call = cl)),
+                predictors = tr$predictors, y_levels = tr$y_levels, call = cl)),
     class = "ngboostr"
   )
 }

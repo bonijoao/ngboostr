@@ -56,7 +56,11 @@ misspelled argument names.}
 
 \item{data}{A data frame (or tibble) with the variables in \code{formula}.}
 
-\item{dist}{Name of the predictive distribution. One of \code{"normal"}, \code{"lognormal"} or \code{"poisson"}.}
+\item{dist}{Name of the predictive distribution: \code{"normal"} (any numeric
+response), \code{"lognormal"} (positive response), \code{"poisson"} (counts, with a
+positive mean) or \code{"bernoulli"} (a factor with two levels, a logical or a
+numeric 0/1 response; the second level is the class whose probability is
+modelled).}
 
 \item{n_estimators}{Maximum number of boosting iterations, a whole number
 of at least 1.}
@@ -106,8 +110,11 @@ and one tree per parameter (\code{learners});
 \item \code{best_iter}: the iteration with the lowest validation score, or the
 number of iterations when there is no validation data;
 \item \code{dist_name}, \code{n_params}: the distribution and its number of parameters;
-\item \code{terms}, \code{xlevels}, \code{predictors}, \code{y_levels}, \code{call}: what is needed to
-rebuild the predictors from new data.
+\item \code{terms}, \code{xlevels}, \code{predictors}, \code{call}: what is needed to rebuild the
+predictors from new data;
+\item \code{y_levels}: for \code{dist = "bernoulli"}, the two class labels (the levels of
+a factor response, \code{c("FALSE", "TRUE")} for a logical one, \code{c("0", "1")}
+for a numeric one); otherwise \code{NULL}.
 }
 }
 \description{

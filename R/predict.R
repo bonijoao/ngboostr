@@ -22,8 +22,17 @@
 #'     central predictive interval of coverage `level`;
 #'   * `"dist"`: a vector of distributions from the 'distributional' package,
 #'     which must be installed;
-#'   * `"prob"`, `"class"`: class probabilities and predicted class; only for
-#'     classification distributions, and an error for the others.
+#'   * `"prob"`: for `dist = "bernoulli"`, a tibble with the probability of
+#'     each class, in columns `.pred_<level>` named after `object$y_levels`
+#'     (they sum to 1); an error for the other distributions;
+#'   * `"class"`: for `dist = "bernoulli"`, a factor with levels
+#'     `object$y_levels`: the second level when its probability is above 0.5,
+#'     otherwise the first (so a probability of exactly 0.5 gives the first
+#'     level); an error for the other distributions.
+#'
+#'   For `dist = "bernoulli"`, `"response"` is the probability of the second
+#'   class, and `"quantile"` and `"interval"` use the binomial quantile
+#'   function, so they take only the values 0 and 1.
 #' @param probs For `type = "quantile"`, the probabilities, a numeric vector of
 #'   distinct values strictly between 0 and 1.
 #' @param level For `type = "interval"`, the coverage, a number strictly
@@ -35,8 +44,9 @@
 #'   misspelled argument names.
 #'
 #' @return Depending on `type`: a numeric vector (`"response"`); a tibble with
-#'   one row per row of `newdata` (`"params"`, `"quantile"`, `"interval"`); or
-#'   a `distributional` vector with one element per row (`"dist"`).
+#'   one row per row of `newdata` (`"params"`, `"quantile"`, `"interval"`,
+#'   `"prob"`); a factor (`"class"`); or a `distributional` vector with one
+#'   element per row (`"dist"`).
 #'
 #' @examples
 #' fit <- ngboost(mpg ~ wt + hp, data = mtcars, n_estimators = 30,
@@ -79,8 +89,7 @@ predict.ngboostr <- function(object, newdata,
               reason = "missing_newdata", call = call)
   }
   dist <- ngb_get_dist(object$dist_name)
-  if (type %in% c("prob", "class")) {
-    # Task 6 adds the Bernoulli branch here.
+  if (type %in% c("prob", "class") && dist$name != "bernoulli") {
     ngb_abort(c(sprintf("`type = \"%s\"` is only available for classification distributions.",
                         type),
                 x = sprintf("The model uses the \"%s\" distribution.", object$dist_name),
@@ -121,7 +130,17 @@ predict.ngboostr <- function(object, newdata,
       tibble::tibble(.pred_lower = dist$quantile(theta, a),
                      .pred_upper = dist$quantile(theta, 1 - a))
     },
-    dist = dist$to_distributional(theta)
+    dist = dist$to_distributional(theta),
+    prob = {
+      p <- dist$mean(theta)
+      out <- tibble::tibble(1 - p, p, .name_repair = "minimal")
+      names(out) <- paste0(".pred_", object$y_levels)
+      out
+    },
+    class = {
+      lv <- object$y_levels
+      factor(lv[1L + (dist$mean(theta) > 0.5)], levels = lv)
+    }
   )
 }
 

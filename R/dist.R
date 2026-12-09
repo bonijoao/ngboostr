@@ -14,7 +14,10 @@
 #' * `metric(theta, ...)` -- k x k x n Fisher information in `theta`; may carry
 #'   `attr(, "diagonal") = TRUE`
 #' * `mean(theta)`, `quantile(theta, p)` -- length-n summaries
-#' * `check_y(y)` -- validated response, or an error
+#' * `check_y(y)` -- validated response, or an error. A distribution with
+#'   classes (Bernoulli) returns the numeric response used by the engine, with
+#'   the class labels in `attr(, "y_levels")`, and takes `levels` for a
+#'   validation response
 #' * `to_distributional(theta)` -- `distributional` vector
 #'
 #' The `...` of `score`, `d_score` and `metric` is reserved for censoring and
@@ -85,7 +88,7 @@ check_dist <- function(x, arg = "dist", call = rlang::caller_env()) {
 # does not matter.
 ngb_dist_registry <- function() {
   list(normal = ngb_dist_normal, lognormal = ngb_dist_lognormal,
-       poisson = ngb_dist_poisson)
+       poisson = ngb_dist_poisson, bernoulli = ngb_dist_bernoulli)
 }
 
 ngb_get_dist <- function(name) {
