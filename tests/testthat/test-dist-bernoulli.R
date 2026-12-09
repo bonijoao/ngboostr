@@ -31,7 +31,7 @@ test_that("bernoulli score, link_inv, mean and quantile are correct", {
   d <- ngb_get_dist("bernoulli")
   th <- cbind(logit = c(0, 1.5, -2)); y <- c(1, 0, 1)
   expect_equal(d$score(th, y), -dbinom(y, 1, plogis(th[, 1]), log = TRUE))
-  expect_true(is.finite(d$score(cbind(logit = c(800, -800)), c(0, 1))[1]))
+  expect_true(all(is.finite(d$score(cbind(logit = c(800, -800)), c(0, 1)))))
   nat <- d$link_inv(th)
   expect_named(nat, "prob")
   expect_equal(nat$prob, plogis(th[, 1]))
@@ -216,4 +216,34 @@ test_that("prob/class are still errors for non-classification distributions", {
                class = "ngboostr_error_bad_type")
   expect_error(predict(fit, mtcars, type = "class"),
                class = "ngboostr_error_bad_type")
+})
+
+test_that("bernoulli natural gradient stays finite at extreme logits", {
+  d <- ngb_get_dist("bernoulli")
+  grid <- expand.grid(l = c(-800, -40, 40, 800), y = c(0, 1))
+  th <- cbind(logit = grid$l)
+  ng <- ngb_score(d, th, grid$y)
+  expect_true(all(is.finite(ng)))
+  # sign: moves the logit toward y
+  expect_true(all(sign(ng[, 1]) * (grid$y - 0.5) <= 0))
+  # closed form: -(1 + e^-l) for y = 1, 1 + e^l for y = 0 (where it is finite
+  # and p(1 - p) has not underflowed)
+  closed <- ifelse(grid$y == 1, -(1 + exp(-grid$l)), 1 + exp(grid$l))
+  ok <- abs(grid$l) <= 40
+  expect_equal(unname(ng[ok, 1]), closed[ok], tolerance = 1e-12)
+  # unchanged where p(1 - p) is an ordinary number
+  th2 <- cbind(logit = c(-2, 0.3, 3)); y2 <- c(1, 0, 1); p2 <- plogis(th2[, 1])
+  expect_equal(unname(ngb_score(d, th2, y2)[, 1]), (p2 - y2) / (p2 * (1 - p2)))
+})
+
+test_that("bernoulli fits perfectly separable data without NaN", {
+  set.seed(7)
+  df <- data.frame(x = runif(200)); df$y <- as.numeric(df$x > 0.5)
+  fit <- ngboost(y ~ x, df, dist = "bernoulli", n_estimators = 500,
+                 learning_rate = 0.5)
+  expect_gt(length(fit$train_loss), 1)
+  expect_true(all(is.finite(fit$train_loss)))
+  p <- predict(fit, df)
+  expect_true(all(is.finite(p)) && all(p >= 0 & p <= 1))
+  expect_equal(as.character(predict(fit, df, type = "class")), as.character(df$y))
 })

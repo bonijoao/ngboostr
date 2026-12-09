@@ -27,13 +27,22 @@ ngb_dist_bernoulli <- function() {
       pmax(l, 0) + log1p(exp(-abs(l))) - y * l
     },
     d_score = function(theta, y, ...) {
-      out <- cbind(stats::plogis(theta[, 1]) - y)
+      l <- theta[, 1]
+      # p - y, computed as -(1 - p) for y = 1 so that it does not round to 0
+      # when p rounds to 1
+      g <- stats::plogis(l) - y
+      one <- y == 1
+      g[one] <- -stats::plogis(-l[one])
+      out <- cbind(g)
       colnames(out) <- colnames(theta)
       out
     },
     metric = function(theta, ...) {
-      p <- stats::plogis(theta[, 1])
-      m <- array(p * (1 - p), c(1L, 1L, nrow(theta)))
+      # p (1 - p) = e^-|l| / (1 + e^-|l|)^2 stays positive far into the tails;
+      # the floor only matters past |logit| ~ 745 and keeps the natural
+      # gradient finite there
+      e <- exp(-abs(theta[, 1]))
+      m <- array(pmax(e / (1 + e)^2, .Machine$double.xmin), c(1L, 1L, nrow(theta)))
       dimnames(m) <- list("logit", "logit", NULL)
       attr(m, "diagonal") <- TRUE
       m
