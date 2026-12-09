@@ -71,7 +71,11 @@ ngboost(
 
 - dist:
 
-  Name of the predictive distribution. Currently `"normal"`.
+  Name of the predictive distribution: `"normal"` (any numeric
+  response), `"lognormal"` (positive response), `"poisson"` (counts,
+  with a positive mean) or `"bernoulli"` (a factor with two levels, a
+  logical or a numeric 0/1 response; the second level is the class whose
+  probability is modelled).
 
 - n_estimators:
 
@@ -152,8 +156,12 @@ An object of class `ngboostr`, a list with
 - `dist_name`, `n_params`: the distribution and its number of
   parameters;
 
-- `terms`, `xlevels`, `predictors`, `y_levels`, `call`: what is needed
-  to rebuild the predictors from new data.
+- `terms`, `xlevels`, `predictors`, `call`: what is needed to rebuild
+  the predictors from new data;
+
+- `y_levels`: for `dist = "bernoulli"`, the two class labels (the levels
+  of a factor response, `c("FALSE", "TRUE")` for a logical one,
+  `c("0", "1")` for a numeric one); otherwise `NULL`.
 
 ## Details
 

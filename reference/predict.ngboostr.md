@@ -57,8 +57,18 @@ predict(
   - `"dist"`: a vector of distributions from the 'distributional'
     package, which must be installed;
 
-  - `"prob"`, `"class"`: class probabilities and predicted class; only
-    for classification distributions, and an error for the others.
+  - `"prob"`: for `dist = "bernoulli"`, a tibble with the probability of
+    each class, in columns `.pred_<level>` named after `object$y_levels`
+    (they sum to 1); an error for the other distributions;
+
+  - `"class"`: for `dist = "bernoulli"`, a factor with levels
+    `object$y_levels`: the second level when its probability is above
+    0.5, otherwise the first (so a probability of exactly 0.5 gives the
+    first level); an error for the other distributions.
+
+  For `dist = "bernoulli"`, `"response"` is the probability of the
+  second class, and `"quantile"` and `"interval"` use the binomial
+  quantile function, so they take only the values 0 and 1.
 
 - probs:
 
@@ -84,8 +94,9 @@ predict(
 ## Value
 
 Depending on `type`: a numeric vector (`"response"`); a tibble with one
-row per row of `newdata` (`"params"`, `"quantile"`, `"interval"`); or a
-`distributional` vector with one element per row (`"dist"`).
+row per row of `newdata` (`"params"`, `"quantile"`, `"interval"`,
+`"prob"`); a factor (`"class"`); or a `distributional` vector with one
+element per row (`"dist"`).
 
 ## Examples
 

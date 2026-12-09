@@ -119,7 +119,11 @@ misspelled argument names.</p></dd>
 
 
 <dt id="arg-dist">dist<a class="anchor" aria-label="anchor" href="#arg-dist"></a></dt>
-<dd><p>Name of the predictive distribution. Currently <code>"normal"</code>.</p></dd>
+<dd><p>Name of the predictive distribution: <code>"normal"</code> (any numeric
+response), <code>"lognormal"</code> (positive response), <code>"poisson"</code> (counts, with a
+positive mean) or <code>"bernoulli"</code> (a factor with two levels, a logical or a
+numeric 0/1 response; the second level is the class whose probability is
+modelled).</p></dd>
 
 
 <dt id="arg-n-estimators">n_estimators<a class="anchor" aria-label="anchor" href="#arg-n-estimators"></a></dt>
@@ -191,8 +195,11 @@ and one tree per parameter (<code>learners</code>);</p></li>
 <li><p><code>best_iter</code>: the iteration with the lowest validation score, or the
 number of iterations when there is no validation data;</p></li>
 <li><p><code>dist_name</code>, <code>n_params</code>: the distribution and its number of parameters;</p></li>
-<li><p><code>terms</code>, <code>xlevels</code>, <code>predictors</code>, <code>y_levels</code>, <code>call</code>: what is needed to
-rebuild the predictors from new data.</p></li>
+<li><p><code>terms</code>, <code>xlevels</code>, <code>predictors</code>, <code>call</code>: what is needed to rebuild the
+predictors from new data;</p></li>
+<li><p><code>y_levels</code>: for <code>dist = "bernoulli"</code>, the two class labels (the levels of
+a factor response, <code>c("FALSE", "TRUE")</code> for a logical one, <code>c("0", "1")</code>
+for a numeric one); otherwise <code>NULL</code>.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

@@ -93,9 +93,16 @@ training is an error.</p></dd>
 central predictive interval of coverage <code>level</code>;</p></li>
 <li><p><code>"dist"</code>: a vector of distributions from the 'distributional' package,
 which must be installed;</p></li>
-<li><p><code>"prob"</code>, <code>"class"</code>: class probabilities and predicted class; only for
-classification distributions, and an error for the others.</p></li>
-</ul></dd>
+<li><p><code>"prob"</code>: for <code>dist = "bernoulli"</code>, a tibble with the probability of
+each class, in columns <code>.pred_&lt;level&gt;</code> named after <code>object$y_levels</code>
+(they sum to 1); an error for the other distributions;</p></li>
+<li><p><code>"class"</code>: for <code>dist = "bernoulli"</code>, a factor with levels
+<code>object$y_levels</code>: the second level when its probability is above 0.5,
+otherwise the first (so a probability of exactly 0.5 gives the first
+level); an error for the other distributions.</p></li>
+</ul><p>For <code>dist = "bernoulli"</code>, <code>"response"</code> is the probability of the second
+class, and <code>"quantile"</code> and <code>"interval"</code> use the binomial quantile
+function, so they take only the values 0 and 1.</p></dd>
 
 
 <dt id="arg-probs">probs<a class="anchor" aria-label="anchor" href="#arg-probs"></a></dt>
@@ -122,8 +129,9 @@ misspelled argument names.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Depending on <code>type</code>: a numeric vector (<code>"response"</code>); a tibble with
-one row per row of <code>newdata</code> (<code>"params"</code>, <code>"quantile"</code>, <code>"interval"</code>); or
-a <code>distributional</code> vector with one element per row (<code>"dist"</code>).</p>
+one row per row of <code>newdata</code> (<code>"params"</code>, <code>"quantile"</code>, <code>"interval"</code>,
+<code>"prob"</code>); a factor (<code>"class"</code>); or a <code>distributional</code> vector with one
+element per row (<code>"dist"</code>).</p>
     </div>
 
     <div class="section level2">
