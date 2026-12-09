@@ -84,7 +84,8 @@ check_dist <- function(x, arg = "dist", call = rlang::caller_env()) {
 # and one entry here. A function (not a constant) so that file collation order
 # does not matter.
 ngb_dist_registry <- function() {
-  list(normal = ngb_dist_normal, lognormal = ngb_dist_lognormal)
+  list(normal = ngb_dist_normal, lognormal = ngb_dist_lognormal,
+       poisson = ngb_dist_poisson)
 }
 
 ngb_get_dist <- function(name) {

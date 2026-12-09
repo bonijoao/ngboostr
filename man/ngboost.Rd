@@ -56,7 +56,7 @@ misspelled argument names.}
 
 \item{data}{A data frame (or tibble) with the variables in \code{formula}.}
 
-\item{dist}{Name of the predictive distribution. One of \code{"normal"} or \code{"lognormal"}.}
+\item{dist}{Name of the predictive distribution. One of \code{"normal"}, \code{"lognormal"} or \code{"poisson"}.}
 
 \item{n_estimators}{Maximum number of boosting iterations, a whole number
 of at least 1.}
