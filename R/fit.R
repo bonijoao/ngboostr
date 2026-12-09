@@ -26,7 +26,7 @@
 #' @param data A data frame (or tibble) with the variables in `formula`.
 #' @param y For the default method, the response vector, with one value per
 #'   row of `x`.
-#' @param dist Name of the predictive distribution. Currently `"normal"`.
+#' @param dist Name of the predictive distribution. One of `"normal"` or `"lognormal"`.
 #' @param n_estimators Maximum number of boosting iterations, a whole number
 #'   of at least 1.
 #' @param learning_rate Shrinkage applied to every step, a number in (0, 1].

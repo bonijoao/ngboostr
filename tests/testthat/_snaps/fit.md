@@ -32,7 +32,7 @@
       ngboost(y ~ x, toy(), dist = "norml")
     Condition
       Error in `ngboost()`:
-      ! `dist` must be one of "normal".
+      ! `dist` must be one of "normal", "lognormal".
       x You supplied "norml".
       i Did you mean "normal"?
 

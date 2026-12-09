@@ -4,7 +4,7 @@
       ngb_get_dist("nromal")
     Condition
       Error in `ngb_get_dist()`:
-      ! `name` must be one of "normal".
+      ! `name` must be one of "normal", "lognormal".
       x You supplied "nromal".
       i Did you mean "normal"?
 

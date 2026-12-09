@@ -52,7 +52,9 @@ ngb_dist_normal <- function() {
   )
 }
 
-normal_check_y <- function(y, call = rlang::caller_env()) {
+# Shared by the numeric-response distributions: `y` must be a finite numeric
+# vector without missing values. Returns `y` invisibly.
+ngb_check_numeric_y <- function(y, call = rlang::caller_env()) {
   if (!is.numeric(y) || is.object(y)) {
     ngb_abort(c("`y` must be a numeric vector.", supplied_bullet(y)),
               reason = "bad_response", call = call)
@@ -76,6 +78,11 @@ normal_check_y <- function(y, call = rlang::caller_env()) {
                             n_inf, if (n_inf == 1L) "" else "s")),
               reason = "bad_response", call = call)
   }
+  invisible(y)
+}
+
+normal_check_y <- function(y, call = rlang::caller_env()) {
+  ngb_check_numeric_y(y, call)
   if (length(unique(y)) == 1L) {
     ngb_abort(c("`y` must not be constant for the normal distribution.",
                 x = sprintf("All %d responses equal %s, so the scale is not identifiable.",
