@@ -9,7 +9,8 @@ boston_split <- function() {
   d <- MASS::Boston
   set.seed(2026)
   tr <- sample.int(nrow(d), round(0.8 * nrow(d)))
-  list(train = d[tr, ], test = d[-tr, ])
+  # Row order matters: rpart breaks tied splits by order, and Python sees the original order.
+  list(train = d[sort(tr), ], test = d[-tr, ])
 }
 
 poisson_split <- function() {
