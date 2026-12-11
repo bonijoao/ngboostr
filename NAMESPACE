@@ -2,6 +2,10 @@
 
 S3method(ngboost,default)
 S3method(ngboost,formula)
+S3method(plot,ngboostr)
 S3method(predict,ngboostr)
+S3method(print,ngboostr)
+S3method(print,summary.ngboostr)
+S3method(summary,ngboostr)
 export(ngboost)
 export(ngboostr_importance)

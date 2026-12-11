@@ -47,3 +47,6 @@ reference:
     desc: Variable importance and summaries of a fitted model.
     contents:
       - ngboostr_importance
+      - print.ngboostr
+      - summary.ngboostr
+      - plot.ngboostr
