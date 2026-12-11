@@ -32,9 +32,9 @@ the variable does not appear in the tree). The values are then divided by
 their sum, so that within each parameter they add to 1.
 }
 \details{
-The \code{variable.importance} of \code{\link[rpart:rpart]{rpart::rpart()}} counts the improvement of
-every split on a variable, and also the improvement credited to it as a
-surrogate or competing split, so it includes surrogate contributions.
+The tree importance is the \code{variable.importance} of \code{\link[rpart:rpart]{rpart::rpart()}}. The
+trees of the model grow no surrogate or competing splits, so it reflects
+only the primary splits.
 }
 \examples{
 fit <- ngboost(mpg ~ wt + hp + qsec, data = mtcars, n_estimators = 30,

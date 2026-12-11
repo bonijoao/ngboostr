@@ -5,8 +5,7 @@
 #' when the model was fitted with validation data, the validation loss at
 #' `best_iter`. For a Bernoulli model it also shows the two classes.
 #' `summary()` adds the five most important variables for each parameter of
-#' the distribution, from [ngboostr_importance()] (which includes surrogate
-#' contributions, see there).
+#' the distribution, from [ngboostr_importance()].
 #' `plot()` draws the training loss against the iteration, adds the validation
 #' loss when there is one, and marks `best_iter` with a vertical line.
 #'

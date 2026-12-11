@@ -8,9 +8,9 @@
 #' the variable does not appear in the tree). The values are then divided by
 #' their sum, so that within each parameter they add to 1.
 #'
-#' The `variable.importance` of [rpart::rpart()] counts the improvement of
-#' every split on a variable, and also the improvement credited to it as a
-#' surrogate or competing split, so it includes surrogate contributions.
+#' The tree importance is the `variable.importance` of [rpart::rpart()]. The
+#' trees of the model grow no surrogate or competing splits, so it reflects
+#' only the primary splits.
 #'
 #' @param object A fitted model of class `ngboostr`, from [ngboost()].
 #' @param n_iter Number of boosting iterations to use, a whole number from 0

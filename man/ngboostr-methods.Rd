@@ -38,8 +38,7 @@ fit has no iterations, because there is no curve to draw.
 when the model was fitted with validation data, the validation loss at
 \code{best_iter}. For a Bernoulli model it also shows the two classes.
 \code{summary()} adds the five most important variables for each parameter of
-the distribution, from \code{\link[=ngboostr_importance]{ngboostr_importance()}} (which includes surrogate
-contributions, see there).
+the distribution, from \code{\link[=ngboostr_importance]{ngboostr_importance()}}.
 \code{plot()} draws the training loss against the iteration, adds the validation
 loss when there is one, and marks \code{best_iter} with a vertical line.
 }
