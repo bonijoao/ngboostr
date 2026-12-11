@@ -101,15 +101,7 @@ predict.ngboostr <- function(object, newdata,
     check_number(level, "level", min = 0, max = 1, include_min = FALSE,
                  include_max = FALSE, call = call)
   }
-  n_max <- length(object$models)
-  check_count(n_iter, "n_iter", min = 0L, call = call)
-  if (n_iter > n_max) {
-    ngb_abort(c("`n_iter` must not exceed the number of iterations in the fit.",
-                x = sprintf("You supplied %s, but `object` has %d iteration%s.",
-                            format(n_iter), n_max, if (n_max == 1L) "" else "s"),
-                i = sprintf("Use a value of at most %d.", n_max)),
-              reason = "bad_n_iter", call = call)
-  }
+  ngb_check_n_iter(n_iter, object, call)
   if (type == "dist") {
     rlang::check_installed("distributional",
                            reason = "to return `type = \"dist\"` predictions.")

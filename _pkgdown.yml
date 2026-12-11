@@ -43,3 +43,7 @@ reference:
     desc: Predict means, parameters, quantiles, intervals and full distributions.
     contents:
       - predict.ngboostr
+  - title: Inspecting models
+    desc: Variable importance and summaries of a fitted model.
+    contents:
+      - ngboostr_importance

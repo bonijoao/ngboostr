@@ -180,3 +180,18 @@ check_data_frame <- function(x, arg, call = rlang::caller_env()) {
   }
   invisible(x)
 }
+
+# `n_iter` must be a whole number from 0 to the number of iterations fitted.
+# Shared by `predict.ngboostr()` and `ngboostr_importance()`.
+ngb_check_n_iter <- function(n_iter, object, call = rlang::caller_env()) {
+  n_max <- length(object$models)
+  check_count(n_iter, "n_iter", min = 0L, call = call)
+  if (n_iter > n_max) {
+    ngb_abort(c("`n_iter` must not exceed the number of iterations in the fit.",
+                x = sprintf("You supplied %s, but `object` has %d iteration%s.",
+                            format(n_iter), n_max, if (n_max == 1L) "" else "s"),
+                i = sprintf("Use a value of at most %d.", n_max)),
+              reason = "bad_n_iter", call = call)
+  }
+  invisible(n_iter)
+}
