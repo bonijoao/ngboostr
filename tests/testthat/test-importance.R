@@ -106,7 +106,7 @@ test_that("expression terms and factors appear for every parameter with col_samp
   n <- 120
   d <- data.frame(x = runif(n), k = sample(1:3, n, TRUE),
                   g = factor(sample(c("a", "b", "c"), n, TRUE)))
-  d$y <- rnorm(n, d$x + (d$g == "b"), 0.3)
+  d$y <- rnorm(n, d$x + (d$g == "b") + 0.8 * (d$k == 3), 0.3)
   fit <- ngboost(y ~ x + factor(k) + g, d, n_estimators = 10,
                  learning_rate = 0.1, col_sample = 0.5)
   expect_true("factor(k)" %in% fit$predictors)
@@ -115,8 +115,12 @@ test_that("expression terms and factors appear for every parameter with col_samp
   for (p in params) {
     sub <- imp[imp$parameter == p, ]
     expect_setequal(sub$variable, fit$predictors)
-    expect_true(sum(sub$importance) %in% c(0, 1) ||
-                  isTRUE(all.equal(sum(sub$importance), 1)))
+    total <- sum(sub$importance)
+    expect_true(isTRUE(all.equal(total, 1)) || total == 0)
+  }
+  loc <- imp[imp$parameter == params[[1L]], ]
+  for (v in c("x", "factor(k)", "g")) {
+    expect_gt(loc$importance[loc$variable == v], 0)
   }
   expect_false(anyNA(imp$importance))
   expect_true(all(is.finite(imp$importance)))
