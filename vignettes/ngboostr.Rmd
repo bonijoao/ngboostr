@@ -1,0 +1,286 @@
+---
+title: "Getting started with ngboostr"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with ngboostr}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  eval = requireNamespace("MASS", quietly = TRUE)
+)
+```
+
+## A distribution for every row
+
+Most regression models return one number per row. That number says nothing about
+how wrong it may be, and the error is rarely the same everywhere: the price of
+an ordinary house is easier to predict than the price of an unusual one. A
+probabilistic model returns a whole distribution per row instead, so each
+prediction carries its own uncertainty. From it you can read a mean, an
+interval, a quantile or the probability of any event.
+
+Natural Gradient Boosting (NGBoost, Duan et al., 2020) gets there with ordinary
+regression trees. You choose a family, such as the normal, and the model boosts
+all of its parameters at once: the mean *and* the standard deviation both depend
+on the predictors. Steps follow the natural gradient, which takes into account
+how much a change in each parameter changes the distribution, and so lets
+parameters on different scales be learned together. **ngboostr** implements the
+method in R, with trees grown by 'rpart'.
+
+```{r setup}
+library(ngboostr)
+```
+
+## Fit a regression
+
+The `Boston` data, from the MASS package, hold the median house value (`medv`,
+in thousands of dollars) of 506 areas around Boston. We split the rows in three:
+one part to grow the trees, one to decide when to stop, and one to judge the
+result.
+
+```{r split}
+set.seed(1)
+part <- sample(rep(c("train", "valid", "test"), c(306, 100, 100)))
+boston <- split(MASS::Boston, part)
+```
+
+```{r fit}
+form <- medv ~ lstat + rm + dis + crim + nox + ptratio + age
+fit <- ngboost(form, data = boston$train, learning_rate = 0.05,
+               validation_data = boston$valid, early_stopping_rounds = 20)
+fit
+```
+
+`n_estimators` is the maximum number of iterations (500 by default). Here
+boosting stopped long before that, because the loss on the validation rows had
+gone 20 iterations without improving. The loss is the mean negative log of the
+density that the model gives to the observed values, so lower is better. [Choosing when to
+stop](#choosing-when-to-stop) shows why this matters.
+
+## Ask for what you need
+
+One fit answers several questions. `newdata` is always required, because the
+model does not keep the training data.
+
+```{r predict}
+new <- boston$test[1:4, ]
+predict(fit, new)
+predict(fit, new, type = "params")
+predict(fit, new, type = "interval", level = 0.9)
+predict(fit, new, type = "quantile", probs = c(0.1, 0.5, 0.9))
+```
+
+The second column of `"params"` is what sets this model apart: each area has its
+own standard deviation, so the intervals differ in width.
+
+With the 'distributional' package installed, `type = "dist"` returns the
+distributions themselves, printed as `N(mean, variance)`. Here is the probability that the value of each area is
+above 25 thousand dollars.
+
+```{r dist, eval = requireNamespace("MASS", quietly = TRUE) && requireNamespace("distributional", quietly = TRUE)}
+d <- predict(fit, new, type = "dist")
+d
+1 - distributional::cdf(d, 25)
+```
+
+## Can the intervals be trusted?
+
+An interval of 90% should contain about 90% of the values the model has not
+seen. The plot shows the test rows in order of their predicted mean, each with
+its interval. The orange points fall outside.
+
+```{r interval-plot, fig.alt = "Observed values and 90% predictive intervals for the 100 test rows, in order of predicted mean. Widths vary, and the widest intervals belong to the areas with the highest predicted values. Most observed values fall inside."}
+test <- boston$test
+p <- predict(fit, test, type = "interval", level = 0.9)
+inside <- test$medv >= p$.pred_lower & test$medv <= p$.pred_upper
+
+o <- order(predict(fit, test))
+plot(seq_along(o), test$medv[o], type = "n",
+     ylim = range(p, test$medv),
+     xlab = "Test rows, by predicted mean", ylab = "Median value (1000 USD)")
+segments(seq_along(o), p$.pred_lower[o], y1 = p$.pred_upper[o],
+         col = "grey70", lwd = 3)
+points(seq_along(o), test$medv[o], pch = 19, cex = 0.7,
+       col = ifelse(inside[o], "#0072B2", "#D55E00"))
+```
+
+```{r coverage}
+mean(inside)
+```
+
+## Is it better than a linear model?
+
+A linear model also has a predictive distribution: a normal with the same
+standard deviation for every row. To compare the two, use the same loss as
+above on the test rows, the mean negative log-likelihood (NLL). It rewards a
+distribution for being in the right place and for having the right width. The
+linear model has no use for validation rows, so it is given those as training
+data.
+
+```{r lm}
+lin <- lm(form, data = rbind(boston$train, boston$valid))
+
+nll <- function(y, mu, sd) -mean(dnorm(y, mu, sd, log = TRUE))
+pars <- predict(fit, test, type = "params")
+mu_lm <- predict(lin, test)
+c(ngboost = nll(test$medv, pars$mean, pars$sd),
+  lm = nll(test$medv, mu_lm, sigma(lin)))
+```
+
+The means alone, by root mean squared error:
+
+```{r rmse}
+c(ngboost = sqrt(mean((test$medv - pars$mean)^2)),
+  lm = sqrt(mean((test$medv - mu_lm)^2)))
+```
+
+And the mean width of the 90% intervals, with the coverage of the linear model:
+
+```{r lm-width}
+p_lm <- predict(lin, test, interval = "prediction", level = 0.9)
+c(ngboost = mean(p$.pred_upper - p$.pred_lower),
+  lm = mean(p_lm[, "upr"] - p_lm[, "lwr"]))
+mean(test$medv >= p_lm[, "lwr"] & test$medv <= p_lm[, "upr"])
+```
+
+Both sets of intervals cover close to what they promise, but those of the linear
+model are wider on average. Its means are further from the observed values, and
+it gives nearly the same width to every area. One split is only one sample, so
+change the seed to see how much these numbers move.
+
+## Choosing when to stop
+
+More iterations keep lowering the training loss, and at some point they only
+memorise the data. `plot()` shows both losses.
+
+```{r loss, fig.alt = "Training and validation loss by boosting iteration. The training loss keeps falling while the validation loss reaches a minimum and then rises."}
+plot(fit)
+```
+
+`predict()` uses the iteration with the lowest validation loss, stored in
+`fit$best_iter`, unless you set `n_iter`.
+
+Too many iterations do particular harm to a probabilistic model. The trees chase
+the training rows, the remaining errors there shrink, and the model concludes
+that it is far more certain than it is. The same model without validation data,
+after 300 iterations:
+
+```{r too-long}
+fit_long <- ngboost(form, data = boston$train, learning_rate = 0.05,
+                    n_estimators = 300)
+p_long <- predict(fit_long, test, type = "interval", level = 0.9)
+mean(test$medv >= p_long$.pred_lower & test$medv <= p_long$.pred_upper)
+```
+
+These intervals were also meant to cover 90%. Always keep some rows aside, and
+check the coverage before using the intervals.
+
+## Which variables matter
+
+Each parameter has its own trees, so each has its own importances, which add up
+to one. The names are those of the scale on which the trees work: for the
+normal, `loc` is the mean and `log_scale` the logarithm of the standard
+deviation. Importances come from the training rows. A variable can matter for one and little for the other.
+
+```{r importance}
+ngboostr_importance(fit)
+```
+
+## Other distributions
+
+The `dist` argument sets the family. Choose it from the kind of response.
+
+| `dist`        | Response                        | Columns of `type = "params"` |
+|:--------------|:--------------------------------|:-----------------------------|
+| `"normal"`    | any number                      | `mean`, `sd`                 |
+| `"lognormal"` | positive numbers                | `meanlog`, `sdlog`           |
+| `"poisson"`   | counts                          | `rate`                       |
+| `"bernoulli"` | two classes                     | `prob`                       |
+
+### Counts
+
+For counts, we simulate data whose true rate is known, so the fitted rates can
+be compared with it. The fit uses only 50 iterations to keep this example quick;
+with your own data, stop by validation as above.
+
+```{r poisson}
+set.seed(1)
+counts <- data.frame(x1 = runif(600), x2 = runif(600))
+counts$rate <- exp(0.5 + 2 * counts$x1 - counts$x2)
+counts$y <- rpois(600, counts$rate)
+
+fit_pois <- ngboost(y ~ x1 + x2, data = counts[1:400, ], dist = "poisson",
+                    n_estimators = 50, learning_rate = 0.05)
+held_out <- counts[401:600, ]
+rate <- predict(fit_pois, held_out)
+cor(rate, held_out$rate)
+c(fitted = mean(rate), true = mean(held_out$rate))
+predict(fit_pois, held_out[1:3, ], type = "interval", level = 0.9)
+```
+
+The limits are whole numbers, as counts are, so the interval can cover somewhat
+more than `level`.
+
+### Two classes
+
+`Pima.tr` and `Pima.te`, also from MASS, record whether women of Pima heritage
+had diabetes (`type`), with a few health measurements. The probability being
+modelled is that of the second level, `"Yes"`.
+
+```{r bernoulli}
+set.seed(1)
+valid <- sample(nrow(MASS::Pima.tr), 50)
+fit_pima <- ngboost(type ~ ., data = MASS::Pima.tr[-valid, ],
+                    dist = "bernoulli", learning_rate = 0.05,
+                    validation_data = MASS::Pima.tr[valid, ],
+                    early_stopping_rounds = 20)
+predict(fit_pima, MASS::Pima.te[1:4, ], type = "prob")
+predict(fit_pima, MASS::Pima.te[1:4, ], type = "class")
+```
+
+`"class"` picks the second level when its probability is above 0.5. On the test
+data:
+
+```{r confusion}
+predicted <- predict(fit_pima, MASS::Pima.te, type = "class")
+table(predicted, observed = MASS::Pima.te$type)
+mean(predicted == MASS::Pima.te$type)
+mean(MASS::Pima.te$type == "No")
+```
+
+The last number is what you would get by always answering `"No"`.
+
+## Common mistakes
+
+Errors say which argument is wrong, what was supplied and what was expected. A
+response that does not suit the distribution is one common case:
+
+```{r error-response, error = TRUE}
+ngboost(medv - 20 ~ lstat + rm, data = MASS::Boston, dist = "lognormal")
+```
+
+Another is an argument that does not exist. It is never ignored:
+
+```{r error-argument, error = TRUE}
+ngboost(medv ~ lstat + rm, data = MASS::Boston, n_trees = 100)
+```
+
+## Where to go next
+
+* `?ngboost` describes every argument, and `?predict.ngboostr` every type of
+  prediction.
+* The model is also an engine of `parsnip::boost_tree()`, for use with
+  'tidymodels'. See `?ngboost_fit_xy`.
+
+## Reference
+
+Duan, T., Anand, A., Ding, D. Y., Thai, K. K., Basu, S., Ng, A. and Schuler, A.
+(2020). NGBoost: Natural Gradient Boosting for Probabilistic Prediction.
+<https://doi.org/10.48550/arXiv.1910.03225>

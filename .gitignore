@@ -6,3 +6,6 @@
 *.tar.gz
 docs/
 .superpowers/
+inst/doc
+/doc/
+/Meta/
