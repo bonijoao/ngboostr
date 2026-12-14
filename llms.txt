@@ -92,3 +92,9 @@ Variable importance and summaries of a fitted model.
   [`plot(`*`<ngboostr>`*`)`](https://bonijoao.github.io/ngboostr/reference/ngboostr-methods.md)
   : Print, summarise and plot a natural gradient boosting model
 
+# Articles
+
+### All vignettes
+
+- [Getting started with
+  ngboostr](https://bonijoao.github.io/ngboostr/articles/ngboostr.md):
