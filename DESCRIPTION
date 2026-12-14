@@ -24,6 +24,7 @@ Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Imports:
     graphics,
+    parsnip,
     rlang,
     rpart,
     stats,
@@ -32,5 +33,7 @@ Imports:
 Suggests: 
     distributional,
     MASS,
-    testthat (>= 3.1.5)
+    recipes,
+    testthat (>= 3.1.5),
+    workflows
 Config/testthat/edition: 3
