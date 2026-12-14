@@ -76,6 +76,12 @@ full distribution, take the model out with
 and see
 [`predict.ngboostr()`](https://bonijoao.github.io/ngboostr/reference/predict.ngboostr.md).
 
+'parsnip' checks new data before this package does. From version 1.7.0
+it turns a factor level not seen in training into `NA`, with a warning,
+where
+[`predict.ngboostr()`](https://bonijoao.github.io/ngboostr/reference/predict.ngboostr.md)
+gives an error.
+
 ## Examples
 
 ``` r

@@ -92,6 +92,9 @@ applied to it.</p>
 class or the class probabilities. For intervals, quantiles and the full
 distribution, take the model out with <code><a href="https://parsnip.tidymodels.org/reference/reexports.html" class="external-link">parsnip::extract_fit_engine()</a></code> and
 see <code><a href="predict.ngboostr.html">predict.ngboostr()</a></code>.</p>
+<p>'parsnip' checks new data before this package does. From version 1.7.0 it
+turns a factor level not seen in training into <code>NA</code>, with a warning, where
+<code><a href="predict.ngboostr.html">predict.ngboostr()</a></code> gives an error.</p>
     </div>
 
     <div class="section level2">
