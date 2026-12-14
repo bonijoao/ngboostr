@@ -149,5 +149,5 @@ all.equal(fit$train_loss, fit2$train_loss)
 \references{
 Duan, T., Anand, A., Ding, D. Y., Thai, K. K., Basu, S., Ng, A. and
 Schuler, A. (2020). NGBoost: Natural Gradient Boosting for Probabilistic
-Prediction. \url{doi:10.48550/arXiv.1910.03225}
+Prediction. \doi{10.48550/arXiv.1910.03225}
 }
