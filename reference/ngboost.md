@@ -182,7 +182,8 @@ results depend on the random seed.
 
 Duan, T., Anand, A., Ding, D. Y., Thai, K. K., Basu, S., Ng, A. and
 Schuler, A. (2020). NGBoost: Natural Gradient Boosting for Probabilistic
-Prediction. <doi:10.48550/arXiv.1910.03225>
+Prediction.
+[doi:10.48550/arXiv.1910.03225](https://doi.org/10.48550/arXiv.1910.03225)
 
 ## Examples
 
