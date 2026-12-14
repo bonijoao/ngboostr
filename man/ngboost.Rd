@@ -81,7 +81,8 @@ natural gradient; if \code{FALSE}, to the ordinary gradient.}
 \item{validation_data}{Optional data used to monitor the out-of-sample
 score. For the formula method, a data frame with the response and the
 training predictors. For the default method, a list with elements \code{x}
-(data frame or matrix) and \code{y}.}
+(data frame or matrix) and \code{y}. With \code{dist = "bernoulli"} the response
+must be of the same kind as in training (factor, logical or 0/1).}
 
 \item{early_stopping_rounds}{\code{NULL} (no early stopping) or the number of
 iterations without improvement of the validation score after which

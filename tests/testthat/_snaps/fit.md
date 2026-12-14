@@ -36,3 +36,14 @@
       x You supplied "norml".
       i Did you mean "normal"?
 
+# stopping on a gradient that is not finite gives a warning
+
+    Code
+      invisible(fake_engine("gradient"))
+    Condition
+      Warning:
+      Boosting stopped before `n_estimators` iterations.
+      x The gradient of iteration 4 is not finite.
+      i The model keeps the 3 iterations before it.
+      i This can happen when the fit is nearly perfect. Try fewer iterations or a smaller `learning_rate`.
+

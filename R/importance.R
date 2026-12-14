@@ -18,7 +18,7 @@
 #'
 #' @return A tibble with one row for each combination of parameter and
 #'   predictor, and columns `parameter` (the internal parameter names of the
-#'   distribution, such as `loc` and `scale` for the normal), `variable` (every
+#'   distribution, such as `loc` and `log_scale` for the normal), `variable` (every
 #'   predictor of the model, in the order used for training) and `importance`.
 #'   A predictor that is never used has importance 0. If all importances of a
 #'   parameter are 0 (no tree has a split, `n_iter = 0`, or the fit has no
@@ -26,8 +26,8 @@
 #'   result never contains `NaN`.
 #'
 #' @examples
-#' fit <- ngboost(mpg ~ wt + hp + qsec, data = mtcars, n_estimators = 30,
-#'                learning_rate = 0.1)
+#' fit <- ngboost(mpg ~ wt + hp + qsec, data = mtcars, n_estimators = 20,
+#'                learning_rate = 0.05)
 #' ngboostr_importance(fit)
 #' @export
 ngboostr_importance <- function(object, n_iter = object$best_iter) {

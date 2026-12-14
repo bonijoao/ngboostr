@@ -15,7 +15,7 @@ to the number of iterations in the fit. The default is \code{object$best_iter}.}
 \value{
 A tibble with one row for each combination of parameter and
 predictor, and columns \code{parameter} (the internal parameter names of the
-distribution, such as \code{loc} and \code{scale} for the normal), \code{variable} (every
+distribution, such as \code{loc} and \code{log_scale} for the normal), \code{variable} (every
 predictor of the model, in the order used for training) and \code{importance}.
 A predictor that is never used has importance 0. If all importances of a
 parameter are 0 (no tree has a split, \code{n_iter = 0}, or the fit has no
@@ -37,7 +37,7 @@ trees of the model grow no surrogate or competing splits, so it reflects
 only the primary splits.
 }
 \examples{
-fit <- ngboost(mpg ~ wt + hp + qsec, data = mtcars, n_estimators = 30,
-               learning_rate = 0.1)
+fit <- ngboost(mpg ~ wt + hp + qsec, data = mtcars, n_estimators = 20,
+               learning_rate = 0.05)
 ngboostr_importance(fit)
 }

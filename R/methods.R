@@ -23,8 +23,8 @@
 #'   fit has no iterations, because there is no curve to draw.
 #'
 #' @examples
-#' fit <- ngboost(mpg ~ wt + hp, data = mtcars, n_estimators = 30,
-#'                learning_rate = 0.1)
+#' fit <- ngboost(mpg ~ wt + hp, data = mtcars, n_estimators = 20,
+#'                learning_rate = 0.05)
 #' fit
 #' summary(fit)
 #' plot(fit)
@@ -77,7 +77,7 @@ plot.ngboostr <- function(x, ...) {
   ylim <- range(c(x$train_loss, x$val_loss), finite = TRUE)
   args <- utils::modifyList(
     list(x = seq_len(n), y = x$train_loss, type = "l", xlab = "Iteration",
-         ylab = "Loss", ylim = ylim, main = "Training loss"),
+         ylab = "Loss", ylim = ylim, main = if (has_val) "Training and validation loss" else "Training loss"),
     list(...)
   )
   do.call(graphics::plot, args)

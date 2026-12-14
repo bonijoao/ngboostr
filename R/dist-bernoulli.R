@@ -39,7 +39,7 @@ ngb_dist_bernoulli <- function() {
     },
     metric = function(theta, ...) {
       # p (1 - p) = e^-|l| / (1 + e^-|l|)^2 stays positive far into the tails;
-      # the floor only matters past |logit| ~ 745 and keeps the natural
+      # the floor only matters past |logit| ~ 710 and keeps the natural
       # gradient finite there
       e <- exp(-abs(theta[, 1]))
       m <- array(pmax(e / (1 + e)^2, .Machine$double.xmin), c(1L, 1L, nrow(theta)))

@@ -43,8 +43,8 @@ the distribution, from \code{\link[=ngboostr_importance]{ngboostr_importance()}}
 loss when there is one, and marks \code{best_iter} with a vertical line.
 }
 \examples{
-fit <- ngboost(mpg ~ wt + hp, data = mtcars, n_estimators = 30,
-               learning_rate = 0.1)
+fit <- ngboost(mpg ~ wt + hp, data = mtcars, n_estimators = 20,
+               learning_rate = 0.05)
 fit
 summary(fit)
 plot(fit)

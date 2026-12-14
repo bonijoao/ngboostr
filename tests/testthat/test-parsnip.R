@@ -243,3 +243,30 @@ test_that("ngboost_fit_xy() checks its input", {
     ngboost_fit_xy(x, mtcars$mpg, minibatch_frac = 20)
   })
 })
+
+test_that("registration from scratch gives the same tables", {
+  env <- parsnip::get_model_env()
+  tables <- grep("^boost_tree", ls(env), value = TRUE)
+  before <- mget(tables, envir = env)
+  on.exit(for (nm in tables) assign(nm, before[[nm]], envir = env))
+
+  without <- before
+  for (nm in tables) {
+    tab <- before[[nm]]
+    if (is.data.frame(tab) && "engine" %in% names(tab)) {
+      without[[nm]] <- tab[tab$engine != "ngboostr", ]
+      assign(nm, without[[nm]], envir = env)
+    }
+  }
+  expect_false("ngboostr" %in% parsnip::get_from_env("boost_tree")$engine)
+
+  expect_true(ngb_register_parsnip())
+  for (nm in tables) {
+    tab <- get(nm, envir = env)
+    if (is.data.frame(tab) && "engine" %in% names(tab)) {
+      own <- function(x) x[x$engine == "ngboostr", ]
+      expect_equal(nrow(tab), nrow(before[[nm]]), info = nm)
+      expect_equal(own(tab), own(before[[nm]]), ignore_attr = TRUE, info = nm)
+    }
+  }
+})

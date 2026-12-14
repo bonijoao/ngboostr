@@ -44,7 +44,8 @@
 #' @param validation_data Optional data used to monitor the out-of-sample
 #'   score. For the formula method, a data frame with the response and the
 #'   training predictors. For the default method, a list with elements `x`
-#'   (data frame or matrix) and `y`.
+#'   (data frame or matrix) and `y`. With `dist = "bernoulli"` the response
+#'   must be of the same kind as in training (factor, logical or 0/1).
 #' @param early_stopping_rounds `NULL` (no early stopping) or the number of
 #'   iterations without improvement of the validation score after which
 #'   boosting stops. It needs `validation_data`; without it a warning is
@@ -168,7 +169,7 @@ ngboost.default <- function(x, y, dist = "normal", n_estimators = 500L,
 # `bad_validation_data`, `bad_dots`, `missing_columns`, `new_levels`
 # (plus `bad_data`, `bad_count`, ... from the checkers).
 # Warning reasons: `character_predictor`, `small_data`,
-# `early_stopping_ignored`.
+# `early_stopping_ignored`, `nonfinite_stop`.
 
 ngb_check_fit_args <- function(dist, n_estimators, learning_rate, minibatch_frac,
                                col_sample, natural_gradient, max_depth,
@@ -463,6 +464,16 @@ ngb_fit_frame <- function(formula, data, validation_data, dist, n_estimators,
   )
 }
 
+# Boosting ends before iteration `m` because `what` is `NaN` or infinite.
+ngb_warn_nonfinite <- function(m, what) {
+  ngb_warn(c("Boosting stopped before `n_estimators` iterations.",
+             x = sprintf("The %s of iteration %d is not finite.", what, m),
+             i = sprintf("The model keeps the %d iteration%s before it.", m - 1L,
+                         if (m == 2L) "" else "s"),
+             i = "This can happen when the fit is nearly perfect. Try fewer iterations or a smaller `learning_rate`."),
+           reason = "nonfinite_stop")
+}
+
 #' Boosting engine.
 #'
 #' `ngb_fit_engine()` runs the NGBoost loop on a predictor data frame `X` and
@@ -513,18 +524,28 @@ ngb_fit_engine <- function(X, y, dist, learner, n_estimators, learning_rate,
     X_batch <- if (n_row >= n) X_cols else X_cols[idx, , drop = FALSE]
 
     g <- ngb_score(dist, theta[idx, , drop = FALSE], y[idx], natural_gradient)
-    if (!all(is.finite(g))) break
+    if (!all(is.finite(g))) {
+      ngb_warn_nonfinite(m, "gradient")
+      break
+    }
     learners <- lapply(seq_len(k), function(j) learner$fit(X_batch, g[, j]))
     pred <- do.call(cbind, lapply(learners, function(mod) learner$predict(mod, X_cols)))
     step <- pred[idx, , drop = FALSE]
-    if (!all(is.finite(step)) || mean(sqrt(rowSums(step^2))) < tol) break
+    if (!all(is.finite(step))) {
+      ngb_warn_nonfinite(m, "tree output")
+      break
+    }
+    if (mean(sqrt(rowSums(step^2))) < tol) break
 
     rho <- ngb_line_search(dist, theta[idx, , drop = FALSE], step, y[idx], tol)
     theta_new <- theta - learning_rate * rho * pred
     loss_new <- mean(dist$score(theta_new, y))
     # A (near) perfect fit can push the scale to zero, where the score is no
     # longer finite; keep the last good state instead of recording NaN.
-    if (!is.finite(loss_new)) break
+    if (!is.finite(loss_new)) {
+      ngb_warn_nonfinite(m, "training loss")
+      break
+    }
     theta <- theta_new
     done <- m
     models[[m]] <- list(cols = cols, learners = learners)
@@ -557,7 +578,8 @@ ngb_fit_engine <- function(X, y, dist, learner, n_estimators, learning_rate,
 
   keep <- seq_len(done)
   if (has_val) val_loss <- val_loss[keep]
-  best_iter <- if (has_val && done > 0L) which.min(val_loss) else done
+  # `which.min()` is empty when no validation loss is finite.
+  best_iter <- if (has_val && any(is.finite(val_loss))) which.min(val_loss) else done
   list(
     init = init,
     models = models[keep],

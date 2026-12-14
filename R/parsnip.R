@@ -31,7 +31,8 @@
 #' Predictions made through 'parsnip' are the mean (`type = "numeric"`), the
 #' class or the class probabilities. For intervals, quantiles and the full
 #' distribution, take the model out with [parsnip::extract_fit_engine()] and
-#' see [predict.ngboostr()].
+#' see [predict.ngboostr()]. `vignette("tidymodels", package = "ngboostr")`
+#' shows the whole route.
 #'
 #' 'parsnip' checks new data before this package does. From version 1.7.0 it
 #' turns a factor level not seen in training into `NA`, with a warning, where

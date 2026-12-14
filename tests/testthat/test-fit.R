@@ -450,7 +450,11 @@ test_that("the engine stops without models when the step is below tol", {
 test_that("a noise-free fit ends without NaN even when the scale collapses", {
   # y is a deterministic function of x, so sigma shrinks without bound
   d <- data.frame(x = rep(c(0, 1), 10), y = rep(c(-1, 1), 10))
-  fit <- ngboost(y ~ x, d, n_estimators = 100, learning_rate = 0.5)
+  # The iteration where it ends, and so the warning, depends on the platform.
+  fit <- suppressWarnings(
+    ngboost(y ~ x, d, n_estimators = 100, learning_rate = 0.5),
+    classes = "ngboostr_warning_nonfinite_stop"
+  )
   expect_false(anyNA(fit$train_loss))
   expect_true(all(is.finite(fit$scalings)))
 })
@@ -461,4 +465,46 @@ test_that("main error messages are stable", {
   expect_snapshot(error = TRUE, ngboost(y ~ nope, toy()))
   expect_snapshot(error = TRUE, ngboost(y ~ x, data.frame(x = 1:10, y = 5)))
   expect_snapshot(error = TRUE, ngboost(y ~ x, toy(), dist = "norml"))
+})
+
+# ---- stopping on values that are not finite -----------------------------------
+fake_engine <- function(bad, X_val = NULL, y_val = NULL) {
+  X <- data.frame(x = 1:20)
+  y <- as.numeric(1:20)
+  dist <- ngb_dist_normal()
+  calls <- 0L
+  if (bad == "gradient") {
+    d_score <- dist$d_score
+    dist$d_score <- function(theta, y, ...) {
+      calls <<- calls + 1L
+      out <- d_score(theta, y)
+      if (calls > 3L) out[1, 1] <- NaN
+      out
+    }
+  }
+  if (bad == "validation") {
+    score <- dist$score
+    n_val <- length(y_val)
+    dist$score <- function(theta, y, ...) {
+      if (length(y) == n_val) rep(NaN, n_val) else score(theta, y)
+    }
+  }
+  ngb_fit_engine(X, y, dist, ngb_tree_learner(), n_estimators = 10,
+                 learning_rate = 0.1, minibatch_frac = 1, col_sample = 1,
+                 natural_gradient = TRUE, X_val = X_val, y_val = y_val)
+}
+
+test_that("stopping on a gradient that is not finite gives a warning", {
+  expect_warning(eng <- fake_engine("gradient"),
+                 class = "ngboostr_warning_nonfinite_stop")
+  expect_length(eng$models, 3L)
+  expect_equal(eng$best_iter, 3L)
+  expect_true(all(is.finite(eng$train_loss)))
+  expect_snapshot(invisible(fake_engine("gradient")))
+})
+
+test_that("best_iter is always one number, even without a finite validation loss", {
+  eng <- fake_engine("validation", X_val = data.frame(x = 1:5), y_val = 1:5)
+  expect_length(eng$best_iter, 1L)
+  expect_equal(eng$best_iter, length(eng$models))
 })

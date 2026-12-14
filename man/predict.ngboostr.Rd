@@ -74,8 +74,8 @@ parameters plus, for each of the first \code{n_iter} iterations, minus the
 learning rate times the line-search scale times the tree outputs.
 }
 \examples{
-fit <- ngboost(mpg ~ wt + hp, data = mtcars, n_estimators = 30,
-               learning_rate = 0.1)
+fit <- ngboost(mpg ~ wt + hp, data = mtcars, n_estimators = 20,
+               learning_rate = 0.05)
 new <- mtcars[1:3, ]
 predict(fit, new)
 predict(fit, new, type = "params")
