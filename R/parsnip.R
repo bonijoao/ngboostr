@@ -33,6 +33,10 @@
 #' distribution, take the model out with [parsnip::extract_fit_engine()] and
 #' see [predict.ngboostr()].
 #'
+#' 'parsnip' checks new data before this package does. From version 1.7.0 it
+#' turns a factor level not seen in training into `NA`, with a warning, where
+#' [predict.ngboostr()] gives an error.
+#'
 #' @param x A data frame or matrix of predictors.
 #' @param y The response, with one value per row of `x`.
 #' @param ... Other arguments of [ngboost()].

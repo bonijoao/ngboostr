@@ -214,9 +214,17 @@ test_that("new data with problems is an error", {
                class = "ngboostr_error_missing_columns")
   bad <- d
   bad$g <- factor("w")
-  # After `fit()`, 'parsnip' finds the new level; after `fit_xy()`, this package.
-  expect_error(predict(fit, bad, type = "prob"))
-  expect_error(predict(fit_xy, bad, type = "prob"),
+  # 'parsnip' looks at the new data first. Up to 1.6.0 a new level is an error;
+  # from 1.7.0 it becomes `NA`, with a warning. It must never pass unnoticed.
+  outcome <- function(model) {
+    tryCatch({
+      predict(model, bad, type = "prob")
+      "silent"
+    }, warning = function(w) "signalled", error = function(e) "signalled")
+  }
+  expect_equal(outcome(fit), "signalled")
+  expect_equal(outcome(fit_xy), "signalled")
+  expect_error(predict(parsnip::extract_fit_engine(fit), bad, type = "prob"),
                class = "ngboostr_error_new_levels")
 })
 

@@ -50,6 +50,10 @@ Predictions made through 'parsnip' are the mean (\code{type = "numeric"}), the
 class or the class probabilities. For intervals, quantiles and the full
 distribution, take the model out with \code{\link[parsnip:reexports]{parsnip::extract_fit_engine()}} and
 see \code{\link[=predict.ngboostr]{predict.ngboostr()}}.
+
+'parsnip' checks new data before this package does. From version 1.7.0 it
+turns a factor level not seen in training into \code{NA}, with a warning, where
+\code{\link[=predict.ngboostr]{predict.ngboostr()}} gives an error.
 }
 \examples{
 spec <- parsnip::boost_tree(trees = 20, learn_rate = 0.05) |>
