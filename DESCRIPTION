@@ -1,6 +1,6 @@
 Package: ngboostr
 Title: Natural Gradient Boosting for Probabilistic Prediction
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: 
     c(person("João Paulo", "Assis Bonifácio", email = "jpab.27@hotmail.com",
              role = c("aut", "cre", "cph"), comment = c(ORCID = "0009-0009-2335-8391")),
@@ -20,6 +20,7 @@ URL: https://bonijoao.github.io/ngboostr/, https://github.com/bonijoao/ngboostr
 BugReports: https://github.com/bonijoao/ngboostr/issues
 Depends: R (>= 4.1)
 Encoding: UTF-8
+Language: en-GB
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Imports:
@@ -36,7 +37,9 @@ Suggests:
     MASS,
     recipes,
     rmarkdown,
+    rsample,
     testthat (>= 3.1.5),
+    tune,
     workflows
 VignetteBuilder: knitr
 Config/testthat/edition: 3
