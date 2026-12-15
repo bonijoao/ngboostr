@@ -60,27 +60,27 @@ iterations, because there is no curve to draw.
 ## Examples
 
 ``` r
-fit <- ngboost(mpg ~ wt + hp, data = mtcars, n_estimators = 30,
-               learning_rate = 0.1)
+fit <- ngboost(mpg ~ wt + hp, data = mtcars, n_estimators = 20,
+               learning_rate = 0.05)
 fit
 #> <ngboostr> NGBoost model
 #>   Distribution:   Normal
-#>   Iterations:     30 used of 30 fitted
-#>   Learning rate:  0.1
-#>   Train loss:     0.43092 (final)
+#>   Iterations:     20 used of 20 fitted
+#>   Learning rate:  0.05
+#>   Train loss:     2.06839 (final)
 summary(fit)
 #> <ngboostr> NGBoost model
 #>   Distribution:   Normal
-#>   Iterations:     30 used of 30 fitted
-#>   Learning rate:  0.1
-#>   Train loss:     0.43092 (final)
+#>   Iterations:     20 used of 20 fitted
+#>   Learning rate:  0.05
+#>   Train loss:     2.06839 (final)
 #> 
 #> Top variables by importance:
 #>   loc
-#>     wt  0.749
-#>     hp  0.251
+#>     wt  0.766
+#>     hp  0.234
 #>   log_scale
-#>     wt  0.793
-#>     hp  0.207
+#>     wt  0.797
+#>     hp  0.203
 plot(fit)
 ```

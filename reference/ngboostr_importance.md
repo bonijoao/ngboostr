@@ -31,7 +31,7 @@ ngboostr_importance(object, n_iter = object$best_iter)
 
 A tibble with one row for each combination of parameter and predictor,
 and columns `parameter` (the internal parameter names of the
-distribution, such as `loc` and `scale` for the normal), `variable`
+distribution, such as `loc` and `log_scale` for the normal), `variable`
 (every predictor of the model, in the order used for training) and
 `importance`. A predictor that is never used has importance 0. If all
 importances of a parameter are 0 (no tree has a split, `n_iter = 0`, or
@@ -48,16 +48,16 @@ the primary splits.
 ## Examples
 
 ``` r
-fit <- ngboost(mpg ~ wt + hp + qsec, data = mtcars, n_estimators = 30,
-               learning_rate = 0.1)
+fit <- ngboost(mpg ~ wt + hp + qsec, data = mtcars, n_estimators = 20,
+               learning_rate = 0.05)
 ngboostr_importance(fit)
 #> # A tibble: 6 × 3
 #>   parameter variable importance
 #>   <chr>     <chr>         <dbl>
-#> 1 loc       wt           0.712 
-#> 2 loc       hp           0.238 
-#> 3 loc       qsec         0.0501
-#> 4 log_scale wt           0.726 
-#> 5 log_scale hp           0.129 
-#> 6 log_scale qsec         0.145 
+#> 1 loc       wt           0.724 
+#> 2 loc       hp           0.232 
+#> 3 loc       qsec         0.0442
+#> 4 log_scale wt           0.673 
+#> 5 log_scale hp           0.151 
+#> 6 log_scale qsec         0.176 
 ```

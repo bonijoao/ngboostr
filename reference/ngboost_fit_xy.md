@@ -54,6 +54,11 @@ The other main arguments (`mtry`, `min_n`, `loss_reduction` and
 `stop_iter`) have no counterpart and 'parsnip' drops them without a
 message. To sample predictors, set `col_sample`.
 
+With a formula, 'parsnip' builds the predictors itself before calling
+this function, and it keeps every variable of the formula, so
+`y ~ . - z` still passes `z`. Drop the column from the data, or use a
+recipe, instead.
+
 Other arguments of
 [`ngboost()`](https://bonijoao.github.io/ngboostr/reference/ngboost.md),
 such as `dist` and `col_sample`, are given to
@@ -75,6 +80,8 @@ full distribution, take the model out with
 [`parsnip::extract_fit_engine()`](https://parsnip.tidymodels.org/reference/reexports.html)
 and see
 [`predict.ngboostr()`](https://bonijoao.github.io/ngboostr/reference/predict.ngboostr.md).
+[`vignette("tidymodels", package = "ngboostr")`](https://bonijoao.github.io/ngboostr/articles/tidymodels.md)
+shows the whole route.
 
 'parsnip' checks new data before this package does. From version 1.7.0
 it turns a factor level not seen in training into `NA`, with a warning,

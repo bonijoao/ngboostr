@@ -19,12 +19,12 @@ Source:
 
 Assis Bonifácio J, Mambelli Fernandes P, da Cruz Pereira G (2026).
 *ngboostr: Natural Gradient Boosting for Probabilistic Prediction*. R
-package version 0.0.0.9000, <https://bonijoao.github.io/ngboostr/>.
+package version 0.1.0, <https://bonijoao.github.io/ngboostr/>.
 
     @Manual{,
       title = {ngboostr: Natural Gradient Boosting for Probabilistic Prediction},
       author = {João Paulo {Assis Bonifácio} and Pedro {Mambelli Fernandes} and Geraldo Magela {da Cruz Pereira}},
       year = {2026},
-      note = {R package version 0.0.0.9000},
+      note = {R package version 0.1.0},
       url = {https://bonijoao.github.io/ngboostr/},
     }

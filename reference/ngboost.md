@@ -109,7 +109,8 @@ ngboost(
   Optional data used to monitor the out-of-sample score. For the formula
   method, a data frame with the response and the training predictors.
   For the default method, a list with elements `x` (data frame or
-  matrix) and `y`.
+  matrix) and `y`. With `dist = "bernoulli"` the response must be of the
+  same kind as in training (factor, logical or 0/1).
 
 - early_stopping_rounds:
 
@@ -172,6 +173,11 @@ common scale by a line search, and moves the parameters by
 [`rpart::rpart()`](https://rdrr.io/pkg/rpart/man/rpart.html); missing
 predictor values are allowed and are sent to the majority side of a
 split.
+
+The predictors are the variables of the terms that remain in the
+formula: `y ~ . - z` leaves `z` out, and `y ~ a:b` uses `a` and `b`. The
+trees find interactions themselves, so interaction terms add nothing
+beyond their variables. Offsets are not supported.
 
 Character predictors are converted to factors, with a warning. When
 `minibatch_frac` and `col_sample` are both 1 no random numbers are used.

@@ -35,8 +35,14 @@ predict(
   is also accepted, and is treated like the `x` of the default method of
   [`ngboost()`](https://bonijoao.github.io/ngboostr/reference/ngboost.md)
   (a matrix without column names gets the names `x1`, `x2`, and so on).
-  Training data are not stored, so `newdata` is required. Predictors may
-  contain `NA`; a factor level not seen in training is an error.
+  Training data are not stored, so `newdata` is required. Each predictor
+  must have the type it had in training (character and factor columns
+  may replace each other), and only the columns of variables used by the
+  model are needed. Predictors may contain `NA`, also in a whole column;
+  rows with `NA` go to the majority side of each split. A factor level
+  that is not among the training levels is an error. A level that is
+  among them but had no training rows goes to the majority side, like
+  `NA`.
 
 - type:
 
@@ -101,30 +107,30 @@ element per row (`"dist"`).
 ## Examples
 
 ``` r
-fit <- ngboost(mpg ~ wt + hp, data = mtcars, n_estimators = 30,
-               learning_rate = 0.1)
+fit <- ngboost(mpg ~ wt + hp, data = mtcars, n_estimators = 20,
+               learning_rate = 0.05)
 new <- mtcars[1:3, ]
 predict(fit, new)
-#> [1] 21.22937 21.22937 22.81335
+#> [1] 21.07194 21.07194 22.28721
 predict(fit, new, type = "params")
 #> # A tibble: 3 × 2
 #>    mean    sd
 #>   <dbl> <dbl>
-#> 1  21.2 0.389
-#> 2  21.2 0.386
-#> 3  22.8 0.343
+#> 1  21.1  2.40
+#> 2  21.1  2.40
+#> 3  22.3  2.40
 predict(fit, new, type = "interval", level = 0.9)
 #> # A tibble: 3 × 2
 #>   .pred_lower .pred_upper
 #>         <dbl>       <dbl>
-#> 1        20.6        21.9
-#> 2        20.6        21.9
-#> 3        22.2        23.4
+#> 1        17.1        25.0
+#> 2        17.1        25.0
+#> 3        18.3        26.2
 predict(fit, new, type = "quantile", probs = c(0.25, 0.75))
 #> # A tibble: 3 × 2
 #>   .pred_q25 .pred_q75
 #>       <dbl>     <dbl>
-#> 1      21.0      21.5
-#> 2      21.0      21.5
-#> 3      22.6      23.0
+#> 1      19.5      22.7
+#> 2      19.5      22.7
+#> 3      20.7      23.9
 ```

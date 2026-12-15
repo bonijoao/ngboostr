@@ -390,7 +390,7 @@ ngboost(medv ~ lstat + rm, data = MASS::Boston, n_trees = 100)
 - The model is also an engine of
   [`parsnip::boost_tree()`](https://parsnip.tidymodels.org/reference/boost_tree.html),
   for use with ‘tidymodels’. See
-  [`?ngboost_fit_xy`](https://bonijoao.github.io/ngboostr/reference/ngboost_fit_xy.md).
+  [`vignette("tidymodels", package = "ngboostr")`](https://bonijoao.github.io/ngboostr/articles/tidymodels.md).
 
 ## Reference
 
