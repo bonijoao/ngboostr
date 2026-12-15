@@ -47,3 +47,33 @@
       i The model keeps the 3 iterations before it.
       i This can happen when the fit is nearly perfect. Try fewer iterations or a smaller `learning_rate`.
 
+# an offset is an error
+
+    Code
+      ngboost(y ~ a + offset(log(e)), d, dist = "poisson")
+    Condition
+      Error in `ngboost()`:
+      ! `formula` must not contain an offset.
+      x You supplied `y ~ a + offset(log(e))`.
+      i NGBoost has no offset term. Remove `offset()`, or use the variable as an ordinary predictor.
+
+# a column of another type in new data is a clear error
+
+    Code
+      predict(fit, bad)
+    Condition
+      Error in `predict()`:
+      ! `newdata` has a column of the wrong type: `f`.
+      x It is numeric here, but it was a factor in training.
+      i Convert the column to the type used for training.
+
+# a predictor from outside `data` is an error
+
+    Code
+      ngboost(y ~ a + x_outside, d, n_estimators = 5)
+    Condition
+      Error in `ngboost()`:
+      ! Every variable of `formula` must be a column of `data`.
+      x Not in `data`: `x_outside`.
+      i Add these variables to `data`, so that new data can supply them too.
+

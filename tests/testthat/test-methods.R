@@ -26,7 +26,8 @@ with_validation <- function() {
           validation_data = d[61:90, ])
 }
 no_iterations <- function() {
-  ngboost(y ~ x, mtoy(), n_estimators = 20, tol = 1e6)
+  suppressWarnings(ngboost(y ~ x, mtoy(), n_estimators = 20, tol = 1e6),
+                   classes = "ngboostr_warning_no_iterations")
 }
 
 # ---- print ----------------------------------------------------------------------

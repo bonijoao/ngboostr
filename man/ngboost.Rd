@@ -132,6 +132,11 @@ common scale by a line search, and moves the parameters by
 \code{\link[rpart:rpart]{rpart::rpart()}}; missing predictor values are allowed and are sent to the
 majority side of a split.
 
+The predictors are the variables of the terms that remain in the formula:
+\code{y ~ . - z} leaves \code{z} out, and \code{y ~ a:b} uses \code{a} and \code{b}. The trees find
+interactions themselves, so interaction terms add nothing beyond their
+variables. Offsets are not supported.
+
 Character predictors are converted to factors, with a warning. When
 \code{minibatch_frac} and \code{col_sample} are both 1 no random numbers are used.
 Otherwise each iteration draws rows and columns without replacement, so

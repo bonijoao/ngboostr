@@ -48,7 +48,8 @@ test_that("n_iter = 0 returns the initial parameters for every row", {
 
 test_that("a fit with no iterations predicts the initial parameters", {
   d <- ptoy()
-  fit <- ngboost(y ~ x, d, n_estimators = 20, tol = 1e6)
+  expect_warning(fit <- ngboost(y ~ x, d, n_estimators = 20, tol = 1e6),
+                 class = "ngboostr_warning_no_iterations")
   expect_length(fit$models, 0)
   expect_equal(fit$best_iter, 0L)
   expect_equal(predict(fit, d[1:4, ]), rep(fit$init[1], 4))

@@ -48,7 +48,8 @@ test_that("n_iter = 0 and a fit with no iterations give all-zero importance", {
   fit <- ifit()
   imp0 <- ngboostr_importance(fit, n_iter = 0)
   expect_equal(imp0$importance, rep(0, 6))
-  empty <- ngboost(y ~ x, itoy(), n_estimators = 20, tol = 1e6)
+  expect_warning(empty <- ngboost(y ~ x, itoy(), n_estimators = 20, tol = 1e6),
+                 class = "ngboostr_warning_no_iterations")
   expect_length(empty$models, 0)
   imp <- ngboostr_importance(empty)
   expect_equal(imp$importance, rep(0, 2))

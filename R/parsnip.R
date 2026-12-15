@@ -19,6 +19,10 @@
 #' have no counterpart and 'parsnip' drops them without a message. To sample
 #' predictors, set `col_sample`.
 #'
+#' With a formula, 'parsnip' builds the predictors itself before calling this
+#' function, and it keeps every variable of the formula, so `y ~ . - z` still
+#' passes `z`. Drop the column from the data, or use a recipe, instead.
+#'
 #' Other arguments of [ngboost()], such as `dist` and `col_sample`, are given
 #' to [parsnip::set_engine()]. The default `dist` is `"normal"` for regression
 #' and `"bernoulli"` for classification, which takes two classes.

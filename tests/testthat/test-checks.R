@@ -212,3 +212,8 @@ test_that("describe_supplied() uses the right article", {
   expect_equal(describe_supplied(list(1, 2)), "a list of length 2")
   expect_equal(describe_supplied(new.env()), "an environment of length 0")
 })
+
+test_that("factors are described as factors", {
+  expect_equal(describe_supplied(factor(c("a", "b", "a"))),
+               "a factor of length 3 with levels \"a\", \"b\"")
+})

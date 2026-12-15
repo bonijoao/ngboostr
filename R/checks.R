@@ -47,6 +47,12 @@ describe_supplied <- function(x) {
     return(sprintf("a matrix with %d rows and %d columns",
                    nrow(x), ncol(x)))
   }
+  if (is.factor(x)) {
+    lv <- utils::head(levels(x), 5L)
+    return(sprintf("a factor of length %d with levels %s%s", length(x),
+                   paste0("\"", lv, "\"", collapse = ", "),
+                   if (nlevels(x) > 5L) ", ..." else ""))
+  }
   if (is.atomic(x) && length(x) == 1L) {
     if (is.na(x)) {
       return(sprintf("`%s`", format(x, digits = 15)))

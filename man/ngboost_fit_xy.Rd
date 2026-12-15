@@ -37,6 +37,10 @@ The other main arguments (\code{mtry}, \code{min_n}, \code{loss_reduction} and \
 have no counterpart and 'parsnip' drops them without a message. To sample
 predictors, set \code{col_sample}.
 
+With a formula, 'parsnip' builds the predictors itself before calling this
+function, and it keeps every variable of the formula, so \code{y ~ . - z} still
+passes \code{z}. Drop the column from the data, or use a recipe, instead.
+
 Other arguments of \code{\link[=ngboost]{ngboost()}}, such as \code{dist} and \code{col_sample}, are given
 to \code{\link[parsnip:set_engine]{parsnip::set_engine()}}. The default \code{dist} is \code{"normal"} for regression
 and \code{"bernoulli"} for classification, which takes two classes.

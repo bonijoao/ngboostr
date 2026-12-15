@@ -10,8 +10,13 @@
 #'   training. A matrix is also accepted, and is treated like the `x` of the
 #'   default method of [ngboost()] (a matrix without column names gets the
 #'   names `x1`, `x2`, and so on). Training data are not stored, so `newdata`
-#'   is required. Predictors may contain `NA`; a factor level not seen in
-#'   training is an error.
+#'   is required. Each predictor must have the type it had in training
+#'   (character and factor columns may replace each other), and only the
+#'   columns of variables used by the model are needed. Predictors may contain
+#'   `NA`, also in a whole column; rows with `NA` go to the majority side of
+#'   each split. A factor level that is not among the training levels is an
+#'   error. A level that is among them but had no training rows goes to the
+#'   majority side, like `NA`.
 #' @param type What to return:
 #'   * `"response"`: the mean of the predictive distribution, a numeric vector;
 #'   * `"params"`: a tibble with the natural parameters of the distribution

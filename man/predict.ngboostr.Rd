@@ -21,8 +21,13 @@
 training. A matrix is also accepted, and is treated like the \code{x} of the
 default method of \code{\link[=ngboost]{ngboost()}} (a matrix without column names gets the
 names \code{x1}, \code{x2}, and so on). Training data are not stored, so \code{newdata}
-is required. Predictors may contain \code{NA}; a factor level not seen in
-training is an error.}
+is required. Each predictor must have the type it had in training
+(character and factor columns may replace each other), and only the
+columns of variables used by the model are needed. Predictors may contain
+\code{NA}, also in a whole column; rows with \code{NA} go to the majority side of
+each split. A factor level that is not among the training levels is an
+error. A level that is among them but had no training rows goes to the
+majority side, like \code{NA}.}
 
 \item{type}{What to return:
 \itemize{

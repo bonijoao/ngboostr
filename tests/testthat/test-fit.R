@@ -17,7 +17,8 @@ test_that("constant response errors clearly", {
 })
 test_that("zero gradient stops via tol without NaN", {
   set.seed(3); d <- data.frame(x = runif(50), y = rnorm(50))
-  fit <- ngboost(y ~ x, d, n_estimators = 50, tol = 1e6)
+  expect_warning(fit <- ngboost(y ~ x, d, n_estimators = 50, tol = 1e6),
+                 class = "ngboostr_warning_no_iterations")
   expect_lte(length(fit$models), 1); expect_false(anyNA(fit$train_loss))
 })
 test_that("matrix interface equals formula interface", {
@@ -438,9 +439,11 @@ test_that("ngb_rebuild_frame errors on missing columns and non-data-frames", {
 # ---- engine directly ------------------------------------------------------------
 test_that("the engine stops without models when the step is below tol", {
   d <- toy()
-  eng <- ngb_fit_engine(d["x"], d$y, ngb_get_dist("normal"), ngb_tree_learner(),
-                        n_estimators = 10, learning_rate = 0.1, minibatch_frac = 1,
-                        col_sample = 1, natural_gradient = TRUE, tol = 1e9)
+  expect_warning(
+    eng <- ngb_fit_engine(d["x"], d$y, ngb_get_dist("normal"), ngb_tree_learner(),
+                          n_estimators = 10, learning_rate = 0.1, minibatch_frac = 1,
+                          col_sample = 1, natural_gradient = TRUE, tol = 1e9),
+    class = "ngboostr_warning_no_iterations")
   expect_length(eng$models, 0)
   expect_length(eng$train_loss, 0)
   expect_equal(eng$best_iter, 0L)
@@ -507,4 +510,133 @@ test_that("best_iter is always one number, even without a finite validation loss
   eng <- fake_engine("validation", X_val = data.frame(x = 1:5), y_val = 1:5)
   expect_length(eng$best_iter, 1L)
   expect_equal(eng$best_iter, length(eng$models))
+})
+
+# ---- formula terms, column sampling and predictor types (final review) ---------
+test_that("terms removed from the formula are not predictors", {
+  set.seed(31)
+  d <- data.frame(a = runif(80), b = runif(80), z = runif(80))
+  d$y <- d$a + 5 * d$z + rnorm(80, sd = 0.1)
+  fit <- ngboost(y ~ . - z, d, n_estimators = 30, learning_rate = 0.1)
+  expect_equal(fit$predictors, c("a", "b"))
+  expect_equal(predict(fit, transform(d, z = 0)), predict(fit, d))
+  expect_equal(predict(fit, d[c("a", "b")]), predict(fit, d))
+  expect_setequal(ngboostr_importance(fit)$variable, c("a", "b"))
+  fit2 <- ngboost(y ~ a + b, d, n_estimators = 30, learning_rate = 0.1)
+  expect_equal(fit$train_loss, fit2$train_loss)
+})
+
+test_that("interactions use the variables they contain", {
+  set.seed(32)
+  d <- data.frame(a = runif(60), b = runif(60), z = runif(60))
+  d$y <- d$a * d$b + rnorm(60, sd = 0.1)
+  fit <- ngboost(y ~ a:b, d, n_estimators = 10, learning_rate = 0.1)
+  expect_equal(fit$predictors, c("a", "b"))
+  expect_length(predict(fit, d[c("a", "b")]), 60L)
+})
+
+test_that("an offset is an error", {
+  d <- data.frame(a = runif(30), e = 1:30, y = rpois(30, 2))
+  expect_error(ngboost(y ~ a + offset(log(e)), d, dist = "poisson"),
+               class = "ngboostr_error_bad_formula")
+  expect_snapshot(error = TRUE,
+                  ngboost(y ~ a + offset(log(e)), d, dist = "poisson"))
+})
+
+test_that("constants of the formula environment are not required in new data", {
+  set.seed(33)
+  d <- data.frame(x = runif(60))
+  d$y <- sin(2 * pi * d$x) + rnorm(60, sd = 0.1)
+  fit <- ngboost(y ~ sin(2 * pi * x), d, n_estimators = 10, learning_rate = 0.1,
+                 validation_data = d[1:10, ])
+  expect_length(predict(fit, d["x"]), 60L)
+  expect_error(predict(fit, data.frame(w = 1)),
+               class = "ngboostr_error_missing_columns")
+})
+
+test_that("column sampling skips iterations that cannot split", {
+  X <- data.frame(a = runif(300), unused = 0)
+  y <- 3 * X$a + rnorm(300, sd = 0.3)
+  for (seed in 1:8) {
+    set.seed(seed)
+    fit <- ngboost(X, y, n_estimators = 40, learning_rate = 0.1,
+                   col_sample = 0.5)
+    expect_gt(length(fit$models), 0L)
+    expect_true(all(vapply(fit$models, function(m) identical(m$cols, "a") ||
+                             identical(m$cols, "unused"), logical(1))))
+    expect_true(all(diff(fit$train_loss) <= 1e-8))
+  }
+})
+
+test_that("a fit without iterations gives a warning", {
+  set.seed(3)
+  d <- data.frame(x = runif(50), y = rnorm(50))
+  expect_warning(fit <- ngboost(y ~ x, d, n_estimators = 5, tol = 1e6),
+                 class = "ngboostr_warning_no_iterations")
+  expect_length(fit$models, 0L)
+})
+
+test_that("an all-NA column in new data is accepted", {
+  set.seed(34)
+  d <- data.frame(a = runif(60), f = factor(sample(c("p", "q"), 60, TRUE)),
+                  l = sample(c(TRUE, FALSE), 60, TRUE))
+  d$y <- d$a + (d$f == "q") + rnorm(60, sd = 0.1)
+  fit <- ngboost(y ~ ., d, n_estimators = 10, learning_rate = 0.1)
+  new <- d[1:3, ]
+  new$a <- NA
+  new$f <- NA
+  new$l <- NA
+  expect_length(predict(fit, new), 3L)
+  expect_false(anyNA(predict(fit, new)))
+})
+
+test_that("a column of another type in new data is a clear error", {
+  set.seed(35)
+  d <- data.frame(a = runif(60), f = factor(sample(c("p", "q"), 60, TRUE)),
+                  l = sample(c(TRUE, FALSE), 60, TRUE))
+  d$y <- d$a + rnorm(60, sd = 0.1)
+  fit <- ngboost(y ~ ., d, n_estimators = 10, learning_rate = 0.1)
+  bad <- d[1:3, ]
+  bad$l <- c(0, 1, 0)
+  expect_error(predict(fit, bad), class = "ngboostr_error_bad_predictor")
+  bad <- d[1:3, ]
+  bad$a <- c("1", "2", "3")
+  expect_error(predict(fit, bad), class = "ngboostr_error_bad_predictor")
+  bad <- d[1:3, ]
+  bad$f <- c(1, 2, 1)
+  expect_error(predict(fit, bad), class = "ngboostr_error_bad_predictor")
+  expect_snapshot(error = TRUE, predict(fit, bad))
+  # A character column for a factor is fine.
+  ok <- d[1:3, ]
+  ok$f <- as.character(ok$f)
+  expect_equal(predict(fit, ok), predict(fit, d[1:3, ]))
+})
+
+test_that("an ordered factor in training accepts characters in new data", {
+  set.seed(36)
+  d <- data.frame(o = factor(sample(c("lo", "mid", "hi"), 60, TRUE),
+                             levels = c("lo", "mid", "hi"), ordered = TRUE))
+  d$y <- as.integer(d$o) + rnorm(60, sd = 0.1)
+  fit <- ngboost(y ~ o, d, n_estimators = 10, learning_rate = 0.1)
+  new <- data.frame(o = c("hi", "lo"))
+  expect_equal(predict(fit, new), predict(fit, d[match(c("hi", "lo"), d$o), , drop = FALSE]))
+})
+
+test_that("a validation response of the wrong type is an error", {
+  set.seed(37)
+  d <- data.frame(x = runif(60), y = rnorm(60))
+  v <- data.frame(x = runif(10), y = factor(sample(c("a", "b"), 10, TRUE)))
+  expect_error(ngboost(y ~ x, d, validation_data = v, n_estimators = 5),
+               class = "ngboostr_error_bad_response")
+})
+
+test_that("a predictor from outside `data` is an error", {
+  d <- data.frame(a = runif(30), y = rnorm(30))
+  x_outside <- runif(30)
+  expect_error(ngboost(y ~ a + x_outside, d, n_estimators = 5),
+               class = "ngboostr_error_bad_formula")
+  expect_snapshot(error = TRUE, ngboost(y ~ a + x_outside, d, n_estimators = 5))
+  # Constants are fine.
+  k <- 2
+  expect_s3_class(ngboost(y ~ I(a^k), d, n_estimators = 5), "ngboostr")
 })
